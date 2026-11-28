@@ -20,18 +20,17 @@ public class Player {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private int playerID; //< Player ID
+    private int id; //< Player ID
 
-    @Column 
+    @Column(name="name")
     private String name; //< Player name
     
     @ManyToMany
-    @JoinColumn(name="campaignID")
+    @JoinColumn(name="id")
     private Campaign campaign; //< The campaign the player is playing in
 
     @ManyToMany
-    @JoinColumn(name="sessionID")
+    @JoinColumn(name="id")
     private Set<Session> sessions; //< All the sessions the player was in
 
     /**

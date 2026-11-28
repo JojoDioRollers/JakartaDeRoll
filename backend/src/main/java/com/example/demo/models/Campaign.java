@@ -22,8 +22,7 @@ public class Campaign {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private int campaignID; //< Campaign ID
+    private int id; //< Campaign ID
 
     @Column 
     private String name; //< Campaign name

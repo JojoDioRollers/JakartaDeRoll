@@ -7,7 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
 import lombok.Data;
 
 @Data 
@@ -19,24 +18,23 @@ public class CharacterGame {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private int characterID; //< Character ID
+    private int id; //< Character ID
 
-    @Column 
+    @Column(name="name")
     private String name; //< Character's name
 
-    @Column 
+    @Column(name="description")
     private String description; //< Character's description
     
-    @Column 
+    @Column(name="notes")
     private String notes; //< Notes about this character
 
-    @OneToOne
-    @JoinColumn(name="campaignID") 
+    @ManyToOne
+    @JoinColumn(name="id") 
     private Campaign campaign; //< The campaign the character is in
 
     @ManyToOne 
-    @JoinColumn(name="playerID")
+    @JoinColumn(name="id")
     private Player player; //< Player associated to the character (default=gamemaster)
 
     /**

@@ -9,7 +9,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import lombok.Data;
@@ -19,25 +19,24 @@ import lombok.Data;
 public class Session {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private int sessionID; //< Session ID
+    private int id; //< Session ID
 
-    @Column 
+    @Column(name="description")
     private String description; //< Session description
 
-    @Column 
+    @Column(name="date")
     private Date date;
 
     @ManyToMany 
-    @JoinColumn(name="eventID")
+    @JoinTable(name="id")
     private Set<Event> events; //< All the events that happened in the session
 
     @ManyToMany 
-    @JoinColumn(name="playerID")
+    @JoinTable(name="id")
     private Set<Player> players; //< All the player involved in a session
 
     @ManyToOne 
-    @JoinColumn(name="campaignID")
+    @JoinTable(name="id")
     private Campaign campaign; //< Campaign associated to this session
 
     /**

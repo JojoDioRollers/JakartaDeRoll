@@ -11,8 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import lombok.Data;
 
 @Data
@@ -20,12 +20,11 @@ import lombok.Data;
 /**
  * Class for ingame events
  */
-public class Event {
+public class EventGame {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private int eventID; //< Event ID
+    private int id; //< Event ID
 
     @Column(name = "name")
     private String name; //< Event name
@@ -33,20 +32,20 @@ public class Event {
     @Column(name="description")
     private String description; //< Event Description
 
-    @OneToOne 
-    @JoinColumn(name="campaignID")
+    @ManyToOne  
+    @JoinColumn(name="id")
     private Campaign campaign; //< Campaign associated to the event
 
     @OneToMany
-    @JoinColumn(name="eventID")
-    private Set<Event> events; //< Potential subevents to this event
+    @JoinColumn(name="id")
+    private Set<EventGame> events; //< Potential subevents to this event
 
     @ManyToMany
-    @JoinColumn(name="characterID")
+    @JoinColumn(name="id")
     private Set<CharacterGame> characters; //< Characters involved with this event
 
     @ManyToMany
-    @JoinColumn(name="sessionID")
+    @JoinColumn(name="id")
     private Set<Session> sessions; //< Sessions where this event appeared
     
     /**
@@ -54,7 +53,7 @@ public class Event {
      * @param name event name
      * @param campaign campaign associated
      */
-    public Event(String name, Campaign campaign) {
+    public EventGame(String name, Campaign campaign) {
         this.name = name;
         this.campaign = campaign;
     }
