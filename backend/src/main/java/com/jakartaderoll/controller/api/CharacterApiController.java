@@ -27,9 +27,10 @@ public class CharacterApiController {
         this.characterGameService = characterGameService;
     }
 
-    @PostMapping
+    @PostMapping("/campaign/{campaignId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public CharacterGame createCharacterGame(@SessionAttribute("campaignId") Long campaignId,
+    public CharacterGame createCharacterGame(
+            @PathVariable Long campaignId,
             @SessionAttribute("playerId") Long playerId,
             @RequestBody CharacterGame characterGameData) {
         return characterGameService.create(campaignId, playerId, characterGameData);
