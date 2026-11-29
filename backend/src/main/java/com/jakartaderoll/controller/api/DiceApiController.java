@@ -1,3 +1,14 @@
+package com.jakartaderoll.controller.api;
+
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.bind.annotation.RequestParam;
+
+
 import com.jakartaderoll.entity.CharacterGame;
 import com.jakartaderoll.service.DiceService;
 import com.jakartaderoll.service.CharacterGameService;
