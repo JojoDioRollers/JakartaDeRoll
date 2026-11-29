@@ -28,16 +28,16 @@ public class EventApiController {
         this.eventGameService = eventGameService;
     }
 
-    @GetMapping
+    @GetMapping("/campaign/{campaignId}")
     public List<EventGame> getHistory(
-            @SessionAttribute("campaignId") Long campaignId,
+            @PathVariable Long campaignId,
             @SessionAttribute("playerId") Long playerId) {
         return eventGameService.getHistory(campaignId, playerId);
     }
 
-    @GetMapping("/search")
+    @GetMapping("/campaign/{campaignId}/search")
     public List<EventGame> searchEventGame(
-            @SessionAttribute("campaignId") Long campaignId,
+            @PathVariable Long campaignId,
             @SessionAttribute("playerId") Long playerId,
             @RequestParam(required = false) String text) {
         return eventGameService.search(campaignId, playerId, text);
@@ -50,10 +50,10 @@ public class EventApiController {
         return eventGameService.findById(id, playerId);
     }
 
-    @PostMapping
+    @PostMapping("/campaign/{campaignId}")
     @ResponseStatus(HttpStatus.CREATED)
     public EventGame createEventGame(
-            @SessionAttribute("campaignId") Long campaignId,
+            @PathVariable Long campaignId,
             @SessionAttribute("playerId") Long playerId,
             @RequestBody EventGame eventGameData,
             @RequestParam(required = false) Long sessionId) {
