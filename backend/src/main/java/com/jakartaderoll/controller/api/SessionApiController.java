@@ -27,24 +27,24 @@ public class SessionApiController {
         this.sessionService = sessionService;
     }
 
-    @GetMapping("/campaign/{id}")
+    @GetMapping("/campaign/{campaignId}")
     public List<Session> getSessionsByCampaign(
-            @PathVariable Long id,
+            @PathVariable("campaignId") Long campaignId,
             @SessionAttribute("playerId") Long playerId) {
-        return sessionService.findByCampaign(id, playerId);
+        return sessionService.findByCampaign(campaignId, playerId);
     }
 
     @GetMapping("/{id}")
     public Session getSessionById(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @SessionAttribute("playerId") Long playerId) {
         return sessionService.findById(id, playerId);
     }
 
-    @PostMapping
+    @PostMapping("/campaign/{campaignId}")
     @ResponseStatus(HttpStatus.CREATED)
     public Session createSession(
-            @SessionAttribute("campaignId") Long campaignId,
+            @PathVariable("campaignId") Long campaignId,
             @SessionAttribute("playerId") Long playerId,
             @RequestBody Session sessionData) {
         return sessionService.create(campaignId, playerId, sessionData);
@@ -52,7 +52,7 @@ public class SessionApiController {
 
     @PutMapping("/{id}")
     public Session updateSession(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @SessionAttribute("playerId") Long playerId,
             @RequestBody Session sessionData) {
         return sessionService.update(id, playerId, sessionData);
@@ -61,25 +61,25 @@ public class SessionApiController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSession(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @SessionAttribute("playerId") Long playerId) {
         sessionService.delete(id, playerId);
     }
 
     @PostMapping("/{id}/players/{memberId}")
     public Session addPlayerToSession(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @SessionAttribute("playerId") Long playerId,
-            @PathVariable Long memberId) {
+            @PathVariable("memberId") Long memberId) {
         return sessionService.addPlayer(id, playerId, memberId);
     }
 
     @DeleteMapping("/{id}/players/{memberId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removePlayerFromSession(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @SessionAttribute("playerId") Long playerId,
-            @PathVariable Long memberId) {
+            @PathVariable("memberId") Long memberId) {
         sessionService.removePlayer(id, playerId, memberId);
     }
 }
