@@ -29,7 +29,7 @@ public class Session {
 
     @ManyToMany 
     @JoinTable(name="id")
-    private Set<Event> events; //< All the events that happened in the session
+    private Set<EventGame> events; //< All the events that happened in the session
 
     @ManyToMany 
     @JoinTable(name="id")
