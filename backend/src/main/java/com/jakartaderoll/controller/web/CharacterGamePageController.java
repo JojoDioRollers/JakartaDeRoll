@@ -1,0 +1,81 @@
+package com.jakartaderoll.controller.web;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.jakartaderoll.entity.CharacterGame;
+import com.jakartaderoll.entity.CharacterSheet;
+import com.jakartaderoll.service.CampaignService;
+import com.jakartaderoll.service.CharacterGameService;
+
+// Création, modification et suppression des personnages (formulaire character-game-form.html).
+@Controller
+public class CharacterGamePageController {
+
+    private final CharacterGameService characterGameService;
+    private final CampaignService campaignService;
+
+    public CharacterGamePageController(CharacterGameService characterGameService, CampaignService campaignService) {
+        this.characterGameService = characterGameService;
+        this.campaignService = campaignService;
+    }
+
+    @GetMapping("/campaigns/{id}/character-games/new")
+    public String newForm(@PathVariable Long id,
+                          @SessionAttribute("playerId") Long playerId,
+                          Model model) {
+        CharacterGame characterGame = new CharacterGame();
+        characterGame.setSheet(new CharacterSheet(1, 10, 10, 10, 10, 10)); // valeurs par défaut
+        model.addAttribute("campaign", campaignService.getForMember(id, playerId));
+        model.addAttribute("characterGame", characterGame);
+        return "character-game-form";
+    }
+
+    // Séquence 3 : les champs "sheet.level", "sheet.hp"... remplissent directement la fiche
+    @PostMapping("/campaigns/{id}/character-games")
+    public String create(@PathVariable Long id,
+                         @ModelAttribute("characterGame") CharacterGame data,
+                         @SessionAttribute("playerId") Long playerId,
+                         RedirectAttributes redirect) {
+        CharacterGame characterGame = characterGameService.create(id, playerId, data);
+        redirect.addFlashAttribute("message", characterGame.getName() + " a été créé.");
+        return "redirect:/campaigns/" + id;
+    }
+
+    @GetMapping("/campaigns/{id}/character-games/{characterGameId}/edit")
+    public String editForm(@PathVariable Long characterGameId,
+                           @SessionAttribute("playerId") Long playerId,
+                           Model model) {
+        CharacterGame characterGame = characterGameService.getForOwner(characterGameId, playerId);
+        model.addAttribute("campaign", characterGame.getCampaign());
+        model.addAttribute("characterGame", characterGame);
+        return "character-game-form";
+    }
+
+    @PostMapping("/campaigns/{id}/character-games/{characterGameId}/edit")
+    public String edit(@PathVariable Long id,
+                       @PathVariable Long characterGameId,
+                       @ModelAttribute("characterGame") CharacterGame data,
+                       @SessionAttribute("playerId") Long playerId,
+                       RedirectAttributes redirect) {
+        characterGameService.update(characterGameId, playerId, data);
+        redirect.addFlashAttribute("message", "Personnage modifié.");
+        return "redirect:/campaigns/" + id;
+    }
+
+    @PostMapping("/campaigns/{id}/character-games/{characterGameId}/delete")
+    public String delete(@PathVariable Long id,
+                         @PathVariable Long characterGameId,
+                         @SessionAttribute("playerId") Long playerId,
+                         RedirectAttributes redirect) {
+        characterGameService.delete(characterGameId, playerId);
+        redirect.addFlashAttribute("message", "Personnage supprimé.");
+        return "redirect:/campaigns/" + id;
+    }
+}
