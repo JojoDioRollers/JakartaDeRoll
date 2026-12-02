@@ -12,7 +12,8 @@
         <!-- Campaign banner -->
         <section class="relative overflow-hidden border-b border-gold/40">
 
-            <img th:src="@{/images/backgrounds/campaign.webp}" alt="" class="absolute inset-0 w-full h-full object-cover">
+            <img th:src="@{/images/backgrounds/campaign.webp}" alt=""
+                class="absolute inset-0 w-full h-full object-cover">
 
             <div class="absolute inset-0 bg-gradient-to-r
                         from-obsidian via-obsidian/90 to-obsidian/60"></div>
@@ -125,11 +126,10 @@
                                 <h3 th:text="${character.name}" class="font-title text-xl text-parchment mb-2">
                                 </h3>
 
-                                <p class="text-muted text-sm mb-3">
-                                    Créé par
-                                    <span th:text="${character.owner.username}"></span>
+                                <p class="text-muted text-lg mb-3">
+                                    Incarné par
+                                    <span th:text="${character.owner.username}" class="text-gold font-semibold"></span>
                                 </p>
-
                                 <p th:text="${character.description}" class="text-muted mb-5 whitespace-pre-wrap">
                                 </p>
 
@@ -139,38 +139,34 @@
                                     <div class="grid grid-cols-2 gap-3 mb-4">
 
                                         <div class="bg-obsidian p-3 text-center">
-                                            <p class="text-xs font-title text-gold">
-                                                Niveau
-                                            </p>
+                                            <p class="text-xs font-title text-gold">Niveau</p>
                                             <p th:text="${character.sheet.level}" class="text-2xl"></p>
                                         </div>
 
                                         <div class="bg-obsidian p-3 text-center">
-                                            <p class="text-xs font-title text-gold">
-                                                Points de vie
-                                            </p>
+                                            <p class="text-xs font-title text-gold">Points de vie</p>
                                             <p th:text="${character.sheet.hp}" class="text-2xl"></p>
                                         </div>
 
-                                    </div>
+                                        <div class="bg-obsidian p-3 text-center">
+                                            <p class="text-xs font-title text-gold">Force</p>
+                                            <p th:text="${character.sheet.strength}" class="text-2xl"></p>
+                                        </div>
 
-                                    <div class="grid grid-cols-2 gap-2 text-sm">
+                                        <div class="bg-obsidian p-3 text-center">
+                                            <p class="text-xs font-title text-gold">Dextérité</p>
+                                            <p th:text="${character.sheet.dexterity}" class="text-2xl"></p>
+                                        </div>
 
-                                        <p>Force :
-                                            <span th:text="${character.sheet.strength}" class="text-gold"></span>
-                                        </p>
+                                        <div class="bg-obsidian p-3 text-center">
+                                            <p class="text-xs font-title text-gold">Intelligence</p>
+                                            <p th:text="${character.sheet.intelligence}" class="text-2xl"></p>
+                                        </div>
 
-                                        <p>Dextérité :
-                                            <span th:text="${character.sheet.dexterity}" class="text-gold"></span>
-                                        </p>
-
-                                        <p>Intelligence :
-                                            <span th:text="${character.sheet.intelligence}" class="text-gold"></span>
-                                        </p>
-
-                                        <p>Charisme :
-                                            <span th:text="${character.sheet.charisma}" class="text-gold"></span>
-                                        </p>
+                                        <div class="bg-obsidian p-3 text-center">
+                                            <p class="text-xs font-title text-gold">Charisme</p>
+                                            <p th:text="${character.sheet.charisma}" class="text-2xl"></p>
+                                        </div>
 
                                     </div>
 
@@ -190,7 +186,7 @@
 
 
                                 <!-- Character owner actions -->
-                                <div th:if="${character.owner.id == currentPlayerId}"
+                                <div th:if="${isGameMaster}"
                                     class="flex flex-wrap items-center gap-4 mt-auto">
 
                                     <a th:href="@{/campaigns/{id}/character-games/{cid}/edit(id=${campaign.id},cid=${character.id})}"

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam; // MODIFICATION
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -41,9 +42,11 @@ public class CharacterGamePageController {
     @PostMapping("/campaigns/{id}/character-games")
     public String create(@PathVariable Long id,
                          @ModelAttribute("characterGame") CharacterGame data,
+                         @RequestParam(required = false) Long ownerId, // MODIFICATION
                          @SessionAttribute("playerId") Long playerId,
                          RedirectAttributes redirect) {
-        CharacterGame characterGame = characterGameService.create(id, playerId, data);
+        // MODIFICATION
+        CharacterGame characterGame = characterGameService.create(id, playerId, data, ownerId);
         redirect.addFlashAttribute("message", characterGame.getName() + " a été créé.");
         return "redirect:/campaigns/" + id;
     }
@@ -52,7 +55,8 @@ public class CharacterGamePageController {
     public String editForm(@PathVariable Long characterGameId,
                            @SessionAttribute("playerId") Long playerId,
                            Model model) {
-        CharacterGame characterGame = characterGameService.getForOwner(characterGameId, playerId);
+        // MODIFICATION
+        CharacterGame characterGame = characterGameService.getForGameMaster(characterGameId, playerId);
         model.addAttribute("campaign", characterGame.getCampaign());
         model.addAttribute("characterGame", characterGame);
         return "character-game-form";

@@ -25,9 +25,9 @@ public class CharacterGameService {
     private final CampaignService campaignService;
 
     public CharacterGameService(CharacterGameRepository characterGameRepository,
-                            EventGameRepository eventGameRepository,
-                            PlayerRepository playerRepository,
-                            CampaignService campaignService) {
+            EventGameRepository eventGameRepository,
+            PlayerRepository playerRepository,
+            CampaignService campaignService) {
         this.characterGameRepository = characterGameRepository;
         this.eventGameRepository = eventGameRepository;
         this.playerRepository = playerRepository;
@@ -48,33 +48,56 @@ public class CharacterGameService {
     // R4, R5, R6, R7
     @Transactional
     public CharacterGame create(Long campaignId, Long playerId, CharacterGame data) {
+        return create(campaignId, playerId, data, null);
+    }
+
+    @Transactional
+    public CharacterGame create(Long campaignId, Long playerId,
+            CharacterGame data, Long ownerId) {
+
         Campaign campaign = campaignService.getForMember(campaignId, playerId);
+
         Player owner = playerRepository.findById(playerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
+        if (ownerId != null && !ownerId.equals(playerId)) {
+
+            campaignService.checkGameMaster(campaign, playerId);
+
+            owner = playerRepository.findById(ownerId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+            if (!campaign.isMember(owner)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+        }
+
         CharacterGame characterGame = new CharacterGame();
+
         characterGame.setSheet(new CharacterSheet());
+
         copyFields(data, characterGame);
+
         characterGame.setOwner(owner);
         characterGame.setCampaign(campaign);
-        characterGame.setNpc(campaign.isGameMaster(owner)); // R6 : personnage du GM = PNJ
+        characterGame.setNpc(campaign.isGameMaster(owner));
 
-        // R7 : la fiche est enregistrée en même temps (cascade)
         return characterGameRepository.save(characterGame);
     }
 
     @Transactional
     public CharacterGame update(Long characterGameId, Long playerId, CharacterGame data) {
-        CharacterGame characterGame = getForOwner(characterGameId, playerId);
+        CharacterGame characterGame = getForGameMaster(characterGameId, playerId);
         copyFields(data, characterGame);
         return characterGameRepository.save(characterGame);
     }
 
     @Transactional
     public void delete(Long characterGameId, Long playerId) {
-        CharacterGame characterGame = getForOwner(characterGameId, playerId);
+        CharacterGame characterGame = getForGameMaster(characterGameId, playerId); 
 
-        // On retire d'abord le personnage de ses événements, sinon la clé étrangère bloque la suppression.
+        // On retire d'abord le personnage de ses événements, sinon la clé étrangère
+        // bloque la suppression.
         for (EventGame eventGame : eventGameRepository.findByCharacterGamesId(characterGameId)) {
             eventGame.removeCharacterGame(characterGame);
             eventGameRepository.save(eventGame);
@@ -97,8 +120,16 @@ public class CharacterGameService {
         return characterGame;
     }
 
+    public CharacterGame getForGameMaster(Long characterGameId, Long playerId) {
+        CharacterGame characterGame = findCharacterGame(characterGameId);
+        campaignService.checkGameMaster(characterGame.getCampaign(), playerId);
+
+        return characterGame;
+    }
+
     // Copie les champs modifiables envoyés par le client.
-    // On ne recopie jamais l'id, le propriétaire, la campagne ni npc : c'est le serveur qui décide.
+    // On ne recopie jamais l'id, le propriétaire, la campagne ni npc : c'est le
+    // serveur qui décide.
     private void copyFields(CharacterGame from, CharacterGame to) {
         to.setName(from.getName());
         to.setDescription(from.getDescription());
