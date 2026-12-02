@@ -1,6 +1,11 @@
 package com.example.demo.models;
 
-@Data
+import java.util.List;
+import java.util.Map;
+
+import lombok.Data;
+
+@Data 
 public class Skills {
     public static final Map<String, List<Stat>> list = Map.ofEntries(
         Map.entry("Perception", List.of(Stat.INTUITION, Stat.REASONING, Stat.SELF_DISCIPLINE)),

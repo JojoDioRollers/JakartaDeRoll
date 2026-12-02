@@ -6,7 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import java.beans.Transient;
+import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,15 +15,22 @@ import java.util.List;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderColumn;
+import jakarta.persistence.PostLoad;
+import lombok.Data;
+import lombok.Setter;
 
-@Data
+import lombok.AccessLevel;
+
+@Data 
 @Entity 
 public class CharacterSheet {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @OneToOne
+    @OneToOne 
     @JoinColumn(name="character_id")
     private CharacterGame character;
 
@@ -31,7 +38,7 @@ public class CharacterSheet {
     private int level;
 
     @ElementCollection
-    @OrderColumn(name = "order_stats")
+    @OrderColumn (name = "order_stats")
     @Setter(AccessLevel.NONE)
     private List<Integer> base_stats;
 
@@ -88,16 +95,16 @@ public class CharacterSheet {
 
     // following are derived values, thus not stored in DB
 
-    @Transient
+    @Transient 
     private int hits_max;
 
-    @Transient
+    @Transient 
     private List<Integer> statistics;
 
     @Transient
     private List<Integer> resistances;
 
-    @Transient
+    @Transient 
     private Map<String, Integer> skills; // the string will be one of the skill's name ( which is also its key )
 
     
@@ -160,7 +167,7 @@ public class CharacterSheet {
     }
 
     private int statBonus(int base){
-        int bonus = switch(base){
+        int bonus = switch(Integer.valueOf(base)){
             case Integer b when b.compareTo(95) >= 0 -> b.intValue()-85;
             case Integer b when b.compareTo(93) == 0 || b.compareTo(94) == 0 -> 9;
             case Integer b when b.compareTo(84) >= 0 && b.compareTo(92) <= 0 -> 6+((b.intValue()-84)/3);
@@ -174,13 +181,15 @@ public class CharacterSheet {
     private int skillBonus(int ranks){
         int bonus = 0;
         for(int i = 0; i<ranks; i++){
-            bonus += switch(i){
+            bonus += switch(Integer.valueOf(i)){
                 case Integer j when j.compareTo(10) < 0 -> 5;
                 case Integer j when j.compareTo(20) < 0 -> 3;
                 case Integer j when j.compareTo(30) < 0 -> 2;
                 default -> 1;
             };
         }
+
+        return bonus;
     }
 
     public void computeSkills(){
@@ -213,7 +222,7 @@ public class CharacterSheet {
     }
 
     private double sizeFactor(){
-        double factor = switch(size){
+        double factor = switch(Integer.valueOf(size)){
             case Integer s when s.equals(0) -> 1.0;
             case Integer s when s.equals(1) -> 1.5;
             case Integer s when s.equals(-1) -> 0.75;
@@ -227,7 +236,7 @@ public class CharacterSheet {
     }
 
     public void computeMaxHits(){
-        this.hits_max = (this.base_hits + getBonus("Body_Development"))*sizeFactor();
+        this.hits_max = (int) Math.round((this.base_hits + getBonus("Body_Development"))*sizeFactor());
     }
 
     @PostLoad

@@ -1,3 +1,5 @@
+package com.example.demo.models;
+
 public class Roll_Sup implements Roll {
     public int roll(){
         int res = new Roll_100().roll();

@@ -1,3 +1,5 @@
+package com.example.demo.models;
+
 import java.util.Random;
 
 public class Roll_100 implements Roll {
