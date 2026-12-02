@@ -74,7 +74,7 @@ public class Session {
      * @param player player to add
      */
     public void addPlayer(Player player) {
-        // TODO with API
+        this.players.add(player);
     }
 
     

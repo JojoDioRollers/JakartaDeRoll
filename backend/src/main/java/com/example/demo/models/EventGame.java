@@ -63,7 +63,7 @@ public class EventGame {
      * @param session session to add
      */
     public void addSession(Session session) {
-        // TODO with API
+        this.sessions.add(session);
     }
 
     /**
@@ -71,7 +71,9 @@ public class EventGame {
      * @param characters characters involved
      */
     public void addChars(List<CharacterGame> characters) {
-        // TODO with API
+        for (CharacterGame character : characters) {
+            this.characters.add(character);
+        }
     }
 
     /**
@@ -79,7 +81,9 @@ public class EventGame {
      * @param characters characters involved
      */
     public void addChars(Set<CharacterGame> characters) {
-        // TODO with API
+        for (CharacterGame characterGame : characters) {
+            this.characters.add(characterGame);
+        }
     }
 
     /**
@@ -87,7 +91,7 @@ public class EventGame {
      * @param character character involved
      */
     public void addChars(CharacterGame character) {
-        // TODO with API
+        this.characters.add(character);
     }
 
     /**
@@ -97,7 +101,7 @@ public class EventGame {
      * The event is created in the method then added to the set of subevents
      */
     public void addEvent(String name) {
-        // TODO with API
+        this.events.add(new EventGame(name, this.campaign));
     }
 
     /**
