@@ -30,14 +30,14 @@ public class Campaign {
     private String name; //< Campaign name
 
     @ManyToOne 
-    @JoinColumn(name="playerID") 
+    @JoinColumn(name="player_id") 
     private Player gamemaster; //< Campaign gamemaster
 
     @Column 
     private String description; //< Campaign description
 
     @ManyToMany 
-    @JoinTable(name="playerID")
+    @JoinTable(name="player_id")
     private Set<Player> players; //< All the players in the campaign
 
     /**

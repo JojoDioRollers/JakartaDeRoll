@@ -31,15 +31,15 @@ public class CharacterGame {
     private String notes; //< Notes about this character
 
     @ManyToOne
-    @JoinColumn(name="id") 
+    @JoinColumn(name="campaign_id") 
     private Campaign campaign; //< The campaign the character is in
 
     @ManyToOne 
-    @JoinColumn(name="id")
+    @JoinColumn(name="player_id")
     private Player player; //< Player associated to the character (default=gamemaster)
 
     @OneToOne 
-    @JoinColumn(name="id")
+    @JoinColumn(name="character_sheet_id")
     private CharacterSheet characterSheet; //< Character sheet
 
     /**

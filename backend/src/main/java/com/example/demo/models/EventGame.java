@@ -33,19 +33,19 @@ public class EventGame {
     private String description; //< Event Description
 
     @ManyToOne  
-    @JoinColumn(name="id")
+    @JoinColumn(name="campaign_id")
     private Campaign campaign; //< Campaign associated to the event
 
     @OneToMany
-    @JoinColumn(name="id")
+    @JoinColumn(name="event_id")
     private Set<EventGame> events; //< Potential subevents to this event
 
     @ManyToMany
-    @JoinColumn(name="id")
+    @JoinColumn(name="character_id")
     private Set<CharacterGame> characters; //< Characters involved with this event
 
     @ManyToMany
-    @JoinColumn(name="id")
+    @JoinColumn(name="session_id")
     private Set<Session> sessions; //< Sessions where this event appeared
     
     /**

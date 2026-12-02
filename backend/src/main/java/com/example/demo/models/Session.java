@@ -25,18 +25,18 @@ public class Session {
     private String description; //< Session description
 
     @Column(name="date")
-    private Date date;
+    private Date date; //< Date of the session
 
     @ManyToMany 
-    @JoinTable(name="id")
+    @JoinTable(name="event_id")
     private Set<EventGame> events; //< All the events that happened in the session
 
     @ManyToMany 
-    @JoinTable(name="id")
+    @JoinTable(name="player_id")
     private Set<Player> players; //< All the player involved in a session
 
     @ManyToOne 
-    @JoinTable(name="id")
+    @JoinTable(name="campaign_id")
     private Campaign campaign; //< Campaign associated to this session
 
     /**
