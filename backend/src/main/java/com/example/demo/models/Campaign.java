@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.CascadeType;
 import lombok.Data;
 
@@ -38,11 +39,18 @@ public class Campaign {
     private String description; //< Campaign description
 
     @ManyToMany 
-    @JoinTable(name="campaign_player",JoinColumns=@JoinColumn(name="player_id"),inverseJoinColumns = @JoinColumn(name="campaign_id"))
+    @JoinTable(
+        name = "campaign_player",
+        joinColumns = @JoinColumn(name="campaign_id"),
+        inverseJoinColumns = @JoinColumn(name="player_id")
+    )
     private Set<Player> players; //< All the players in the campaign
 
     @OneToMany(mappedBy = "campaign", cascade = CascadeType.ALL)
     private List<Session> sessions;
+
+    @OneToMany(mappedBy = "campaign")
+    private Set<CharacterGame> characters;
 
     /**
      * Constructor for the campaign
