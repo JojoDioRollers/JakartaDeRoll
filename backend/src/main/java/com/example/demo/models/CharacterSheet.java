@@ -30,8 +30,7 @@ public class CharacterSheet {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @OneToOne 
-    @JoinColumn(name="character_id")
+    @OneToOne(mappedBy = "characterSheet", cascade = CascadeType.ALL)
     private CharacterGame character;
 
     @Column
