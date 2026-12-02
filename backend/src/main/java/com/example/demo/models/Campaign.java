@@ -59,10 +59,29 @@ public class Campaign {
      * @param player player to add
      */
     public void addPlayer(Player player) {
-        //TODO addPlayer method
-    // Vérifier que le joueur n'est pas le MJ
-    // Vérifier qu'il n'est pas déjà inscrit
-    // Enregistrer l'association en BDD
+        if(!player.equals(this.gamemaster)){
+            this.players.add(player);
+        }
+    }
+
+    /**
+     * Adds 1 or more players to the campaign
+     * @param players players to add
+     */
+    public void addPlayers(List players) {
+        for(Player player : players){
+            addPlayer(player);
+        }
+    }
+
+    /**
+     * Adds 1 or more players to the campaign
+     * @param players players to add
+     */
+    public void addPlayers(Set players) {
+        for(Player player : players){
+            addPlayer(player);
+        }
     }
 
     /**
