@@ -7,8 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import lombok.Data;
 
 @Data 
@@ -25,13 +25,14 @@ public class Player {
     @Column(name="name")
     private String name; //< Player name
     
-    @ManyToMany
-    @JoinTable(name="campaign_id")
+    @ManyToMany(mappedBy = "players")
     private Campaign campaign; //< The campaign the player is playing in
 
-    @ManyToMany
-    @JoinTable(name="session_id")
+    @ManyToMany(mappedBy = "players")
     private Set<Session> sessions; //< All the sessions the player was in
+
+    @OneToMany(mappedBy = "player")
+    private Set<CharacterGame> characters;
 
     /**
      * Constructor for Player

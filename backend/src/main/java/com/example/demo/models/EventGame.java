@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
@@ -41,11 +42,19 @@ public class EventGame {
     private Set<EventGame> events; //< Potential subevents to this event
 
     @ManyToMany
-    @JoinColumn(name="character_id")
+    @JoinTable(
+        name = "event_character",
+        joinColumns = @JoinColumn(name="event_id"),
+        inverseJoinColumns = @JoinColumn(name="character_game_id")
+    )
     private Set<CharacterGame> characters; //< Characters involved with this event
 
     @ManyToMany
-    @JoinColumn(name="session_id")
+    @JoinTable(
+        name = "event_session",
+        joinColumns = @JoinColumn(name="event_id"),
+        inverseJoinColumns = @JoinColumn(name="session_id")
+    )
     private Set<Session> sessions; //< Sessions where this event appeared
     
     /**
