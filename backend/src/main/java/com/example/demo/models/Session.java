@@ -27,8 +27,7 @@ public class Session {
     @Column(name="date")
     private Date date; //< Date of the session
 
-    @ManyToMany 
-    @JoinTable(name="event_id")
+    @ManyToMany(mappedBy = "sessions")
     private Set<EventGame> events; //< All the events that happened in the session
 
     @ManyToMany 
@@ -36,7 +35,7 @@ public class Session {
     private Set<Player> players; //< All the player involved in a session
 
     @ManyToOne 
-    @JoinTable(name="campaign_id")
+    @JoinColumn(name="campaign_id")
     private Campaign campaign; //< Campaign associated to this session
 
     /**
