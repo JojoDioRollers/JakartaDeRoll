@@ -1,6 +1,7 @@
 package com.example.demo.models;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -68,7 +69,7 @@ public class Campaign {
      * Adds 1 or more players to the campaign
      * @param players players to add
      */
-    public void addPlayers(List players) {
+    public void addPlayers(List<Player> players) {
         for(Player player : players){
             addPlayer(player);
         }
@@ -78,7 +79,7 @@ public class Campaign {
      * Adds 1 or more players to the campaign
      * @param players players to add
      */
-    public void addPlayers(Set players) {
+    public void addPlayers(Set<Player> players) {
         for(Player player : players){
             addPlayer(player);
         }
