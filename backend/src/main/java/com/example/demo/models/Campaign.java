@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import lombok.Data;
@@ -36,7 +37,7 @@ public class Campaign {
     private String description; //< Campaign description
 
     @ManyToMany 
-    @JoinColumn(name="playerID")
+    @JoinTable(name="playerID")
     private Set<Player> players; //< All the players in the campaign
 
     /**
