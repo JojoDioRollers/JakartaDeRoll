@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import lombok.Data;
 
 @Data 
@@ -37,6 +38,10 @@ public class CharacterGame {
     @JoinColumn(name="id")
     private Player player; //< Player associated to the character (default=gamemaster)
 
+    @OneToOne 
+    @JoinColumn(name="id")
+    private CharacterSheet characterSheet; //< Character sheet
+
     /**
      * Constructor for the Character
      * @param name character's name
@@ -44,7 +49,7 @@ public class CharacterGame {
      * @param notes notes about the character
      * @param campaign campaign the character is in
      */
-    public CharacterGame(String name, String description, String notes, Campaign campaign) {
+    public CharacterGame(String name, String description, String notes, Campaign campaign, CharacterSheet characterSheet) {
 
         if (campaign == null) {
             throw new IllegalArgumentException("La campagne ne peut pas être null.");
@@ -54,6 +59,7 @@ public class CharacterGame {
         this.description = description;
         this.notes = notes;
         this.campaign = campaign;
+        this.characterSheet = characterSheet;
 
         // Par défaut, le personnage est associé au MJ de la campagne
         setPlayer(campaign.getGamemaster());
