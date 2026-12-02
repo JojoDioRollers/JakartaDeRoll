@@ -1,0 +1,71 @@
+<header th:fragment="header"
+        class="bg-obsidian border-b border-gold/40">
+
+    <nav class="max-w-7xl mx-auto px-6 py-5 flex flex-wrap
+                items-center justify-between gap-4">
+
+        <!-- Logo -->
+        <a th:href="@{/}"
+           class="font-title text-2xl font-bold text-parchment
+                  tracking-widest hover:text-gold transition">
+
+            Jakarta<span class="text-gold">DeRoll</span>
+
+        </a>
+
+        <!-- Utilisateur non connecté -->
+        <div th:if="${session.playerId == null}"
+             class="flex items-center gap-6 font-title text-sm">
+
+            <a th:href="@{/login}"
+               class="text-parchment hover:text-gold transition">
+
+                Connexion
+
+            </a>
+
+            <a th:href="@{/register}"
+               class="bg-blood border border-gold/60
+                      px-5 py-2 text-parchment
+                      hover:bg-blood-light transition">
+
+                Inscription
+
+            </a>
+
+        </div>
+
+        <!-- Utilisateur connecté -->
+        <div th:if="${session.playerId != null}"
+             class="flex flex-wrap items-center gap-6 font-title text-sm">
+
+            <a th:href="@{/dashboard}"
+               class="text-parchment hover:text-gold transition">
+
+                Mes campagnes
+
+            </a>
+
+            <span th:text="${session.username}"
+                  class="text-gold font-semibold">
+                Aventurier
+            </span>
+
+            <form th:action="@{/logout}" method="post">
+
+                <button type="submit"
+                        class="border border-gold/60 bg-steel
+                               px-5 py-2 text-parchment cursor-pointer
+                               hover:bg-blood transition">
+
+                    Déconnexion
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+</header>

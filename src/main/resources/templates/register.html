@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head">
+    <title>Inscription</title>
+</head>
+
+<body class="min-h-screen flex flex-col bg-obsidian
+             text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="relative flex-1 flex items-center
+                 justify-center px-6 py-20 overflow-hidden">
+
+
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-obsidian/75"></div>
+
+        <!-- Register card -->
+        <section class="relative z-10 w-full max-w-lg
+                        bg-obsidian/95 border border-gold/60
+                        p-8 md:p-12 shadow-2xl">
+
+            <!-- Title -->
+            <div class="text-center mb-8">
+
+                <!-- Icône épées croisées -->
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                    class="w-14 h-14 mx-auto mb-6 text-gold" aria-hidden="true">
+
+                    <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+                    <line x1="13" y1="19" x2="19" y2="13" />
+                    <line x1="16" y1="16" x2="20" y2="20" />
+                    <line x1="19" y1="21" x2="21" y2="19" />
+                    <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" />
+                    <line x1="5" y1="14" x2="9" y2="18" />
+                    <line x1="7" y1="17" x2="4" y2="20" />
+                    <line x1="3" y1="19" x2="5" y2="21" />
+                    <line x1="9.5" y1="14.5" x2="7" y2="17" />
+
+                </svg>
+
+                <p class="font-title text-gold text-xs
+                          tracking-widest mb-4">
+                    ✦ Le début d'une légende ✦
+                </p>
+
+                <h1 class="font-title text-3xl font-bold mb-3">
+                    Rejoignez l'aventure
+                </h1>
+
+                <p class="text-muted text-lg">
+                    Toute légende commence par un premier pas.
+                </p>
+
+            </div>
+
+            <!-- Séparateur -->
+            <div class="flex items-center gap-4 mb-8">
+
+                <div class="h-px flex-1 bg-gradient-to-r
+                            from-transparent to-gold"></div>
+
+                <span class="text-gold">✦</span>
+
+                <div class="h-px flex-1 bg-gradient-to-l
+                            from-transparent to-gold"></div>
+
+            </div>
+
+            <!-- Message d'erreur -->
+            <div th:if="${error}" th:text="${error}" class="bg-blood/30 border border-blood-light
+                        text-red-300 p-4 mb-6">
+                Message d'erreur
+            </div>
+
+            <!-- Formulaire -->
+            <form th:action="@{/register}" method="post" class="space-y-6">
+
+                <!-- Username -->
+                <div>
+
+                    <label for="username" class="block font-title text-sm
+                                  text-gold mb-2">
+                        Nom d'aventurier
+                    </label>
+
+                    <input type="text" id="username" name="username" th:value="${username}" placeholder="Votre pseudo"
+                        autocomplete="username" required class="w-full bg-steel border
+                                  border-gold/40 px-4 py-3
+                                  text-lg text-parchment
+                                  placeholder:text-muted
+                                  outline-none focus:border-gold
+                                  transition">
+
+                </div>
+
+                <!-- Email -->
+                <div>
+
+                    <label for="email" class="block font-title text-sm
+                                  text-gold mb-2">
+                        Adresse email
+                    </label>
+
+                    <input type="email" id="email" name="email" th:value="${email}" placeholder="Votre adresse email"
+                        autocomplete="email" required class="w-full bg-steel border
+                                  border-gold/40 px-4 py-3
+                                  text-lg text-parchment
+                                  placeholder:text-muted
+                                  outline-none focus:border-gold
+                                  transition">
+
+                </div>
+
+                <!-- Password -->
+                <div>
+
+                    <label for="password" class="block font-title text-sm
+                                  text-gold mb-2">
+                        Mot de passe
+                    </label>
+
+                    <input type="password" id="password" name="password" placeholder="Votre mot de passe"
+                        autocomplete="new-password" required class="w-full bg-steel border
+                                  border-gold/40 px-4 py-3
+                                  text-lg text-parchment
+                                  placeholder:text-muted
+                                  outline-none focus:border-gold
+                                  transition">
+
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="w-full font-title font-semibold
+                               bg-blood border border-gold
+                               px-6 py-4 mt-4 cursor-pointer
+                               hover:bg-blood-light
+                               transition duration-300">
+
+                    Forger mon destin
+
+                </button>
+
+            </form>
+
+            <!-- Login link -->
+            <div class="mt-8 pt-6 border-t border-gold/30
+                        text-center">
+
+                <p class="text-muted text-lg">
+
+                    Déjà aventurier ?
+
+                    <a th:href="@{/login}" class="text-gold hover:text-parchment
+                              underline transition">
+                        Se connecter
+                    </a>
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+
+</html>
