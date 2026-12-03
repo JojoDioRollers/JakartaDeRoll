@@ -1,10 +1,9 @@
-package com.jakartaderoll.entity;
+package com.example.demo.models;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,106 +13,142 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.OneToMany;
+import lombok.Data;
 
-@Entity
-@Table(name = "event_games")
+@Data
+@Entity 
+/**
+ * Class for ingame events
+ */
 public class EventGame {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id; //< Event ID
 
-    private String name;
+    @Column(name = "name")
+    private String name; //< Event name
 
-    @Column(length = 2000)
-    private String description;
+    @Column(name="description")
+    private String description; //< Event Description
 
-    private LocalDateTime createdAt;
+    @ManyToOne  
+    @JoinColumn(name="campaign_id")
+    private Campaign campaign; //< Campaign associated to the event
 
-    @JsonIgnore
-    @ManyToOne
-    private Campaign campaign;
-
-    // Session pendant laquelle l'événement a eu lieu (peut être null).
-    @ManyToOne
-    private Session session;
+    @OneToMany
+    @JoinColumn(name="event_id")
+    private Set<EventGame> events; //< Potential subevents to this event
 
     @ManyToMany
-    @JoinTable(name = "event_game_character_games",
-            joinColumns = @JoinColumn(name = "event_game_id"),
-            inverseJoinColumns = @JoinColumn(name = "character_game_id"))
-    private List<CharacterGame> characterGames = new ArrayList<>();
+    @JoinTable(
+        name = "event_character",
+        joinColumns = @JoinColumn(name="event_id"),
+        inverseJoinColumns = @JoinColumn(name="character_game_id")
+    )
+    private Set<CharacterGame> characters; //< Characters involved with this event
 
-    public EventGame() {
-    }
-
-    public EventGame(String name, String description, Campaign campaign, Session session) {
+    @ManyToMany
+    @JoinTable(
+        name = "event_session",
+        joinColumns = @JoinColumn(name="event_id"),
+        inverseJoinColumns = @JoinColumn(name="session_id")
+    )
+    private Set<Session> sessions; //< Sessions where this event appeared
+    
+    /**
+     * Constructor for Event
+     * @param name event name
+     * @param campaign campaign associated
+     */
+    public EventGame(String name, Campaign campaign) {
         this.name = name;
-        this.description = description;
         this.campaign = campaign;
-        this.session = session;
     }
 
-    // Ajoute un personnage impliqué, sans doublon.
-    public void addCharacterGame(CharacterGame characterGame) {
-        for (CharacterGame c : characterGames) {
-            if (c.getId().equals(characterGame.getId())) {
-                return;
+    /**
+     * Add a session to the set of sessions
+     * @param session session to add
+     */
+    public void addSession(Session session) {
+        this.sessions.add(session);
+    }
+
+    /**
+     * Add a list of characters to the set of characters involved in the event
+     * @param characters characters involved
+     */
+    public void addChars(List<CharacterGame> characters) {
+        for (CharacterGame character : characters) {
+            this.characters.add(character);
+        }
+    }
+
+    /**
+     * Add a set of characters to the set of characters involved in the event
+     * @param characters characters involved
+     */
+    public void addChars(Set<CharacterGame> characters) {
+        for (CharacterGame characterGame : characters) {
+            this.characters.add(characterGame);
+        }
+    }
+
+    /**
+     * Add a character to the set of characters involved in the event
+     * @param character character involved
+     */
+    public void addChars(CharacterGame character) {
+        this.characters.add(character);
+    }
+
+    /**
+     * Add a subevent to this event
+     * @param name name of the event
+     * 
+     * The event is created in the method then added to the set of subevents
+     */
+    public void addEvent(String name) {
+        this.events.add(new EventGame(name, this.campaign));
+    }
+
+    /**
+     * Returns all the characters involved in the event
+     * @return Set of characters involved in the event
+     */
+    public Set<CharacterGame> getInvolved() {
+        return this.characters;
+    }
+
+    /**    (non-Javadoc)
+     * Redefining the toString method
+     * @see java.lang.Object#toString()
+     */
+    @Override 
+    public String toString() {
+        String str = "";
+        ArrayList<CharacterGame> tmp = new ArrayList<>();
+
+        str += "Event : " + this.name + "\n\nPlayed characters:\n";
+
+        for (CharacterGame character : this.characters) {
+            if (!character.getPlayer().equals(this.campaign.getGamemaster())) {
+                str += "- " + character.getName() + "\n";
+            } else {
+                tmp.add(character);
             }
         }
-        characterGames.add(characterGame);
+
+        str += "\nNon playable characters:\n";
+
+        for (CharacterGame character : tmp) {
+            str += "- " + character.getName() + "\n";
+        }
+
+        str += "\nDescription:\n" + this.description;
+
+        return str;
     }
 
-    public void removeCharacterGame(CharacterGame characterGame) {
-        characterGames.removeIf(c -> c.getId().equals(characterGame.getId()));
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Campaign getCampaign() {
-        return campaign;
-    }
-
-    public void setCampaign(Campaign campaign) {
-        this.campaign = campaign;
-    }
-
-    public Session getSession() {
-        return session;
-    }
-
-    public void setSession(Session session) {
-        this.session = session;
-    }
-
-    public List<CharacterGame> getCharacterGames() {
-        return characterGames;
-    }
 }

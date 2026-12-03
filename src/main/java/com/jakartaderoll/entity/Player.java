@@ -1,66 +1,60 @@
-package com.jakartaderoll.entity;
+package com.example.demo.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.Set;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import lombok.Data;
 
-@Entity
-@Table(name = "players")
+@Data 
+@Entity 
+/**
+ * Class for a human player
+ */
 public class Player {
 
-    @Id
+    @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id; //< Player ID
 
-    @Column(nullable = false, unique = true)
-    private String username;
+    @Column(name="name")
+    private String name; //< Player name
+    
+    @ManyToMany(mappedBy = "players")
+    private Campaign campaign; //< The campaign the player is playing in
 
-    @Column(nullable = false, unique = true)
-    private String email;
+    @ManyToMany(mappedBy = "players")
+    private Set<Session> sessions; //< All the sessions the player was in
 
-    // Mot de passe haché avec BCrypt. Jamais renvoyé dans le JSON.
-    @JsonIgnore
-    @Column(nullable = false)
-    private String password;
+    @OneToMany(mappedBy = "player")
+    private Set<CharacterGame> characters;
 
-    public Player() {
+    /**
+     * Constructor for Player
+     * @param name Player's name
+     * @param campaign Campaign the player is in
+     */
+    public Player(String name, Campaign campaign) {
+
+        if (campaign == null) {
+            throw new IllegalArgumentException("La campagne ne peut pas être null.");
+        }
+
+        this.name = name;
+        this.campaign = campaign;
     }
 
-    public Player(String username, String email, String password) {
-        this.username = username;
-        this.email = email;
-        this.password = password;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
+    @Override
+    /**    (non-Javadoc)
+     * Redefining toString method
+     * @see java.lang.Object#toString()
+     */
+    public String toString() {
+        return "Player name : " + name;
     }
 }

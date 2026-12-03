@@ -1,7 +1,8 @@
-package com.jakartaderoll.entity;
+package com.example.demo.models;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,97 +13,127 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
+import lombok.Data;
 
-@Entity
-@Table(name = "campaigns")
+@Data 
+@Entity 
+/**
+ * Class for a Campaign
+ */
 public class Campaign {
-
-    @Id
+    
+    @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id; //< Campaign ID
 
-    private String name;
+    @Column 
+    private String name; //< Campaign name
 
-    @Column(length = 2000)
-    private String description;
+    @ManyToOne 
+    @JoinColumn(name="player_id") 
+    private Player gamemaster; //< Campaign gamemaster
 
-    // Le créateur de la campagne (R2). Il n'est PAS dans la liste players.
-    @ManyToOne
-    private Player gameMaster;
+    @Column 
+    private String description; //< Campaign description
 
-    @ManyToMany
-    @JoinTable(name = "campaign_players",
-            joinColumns = @JoinColumn(name = "campaign_id"),
-            inverseJoinColumns = @JoinColumn(name = "player_id"))
-    private List<Player> players = new ArrayList<>();
+    @ManyToMany 
+    @JoinTable(
+        name = "campaign_player",
+        joinColumns = @JoinColumn(name="campaign_id"),
+        inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    private Set<Player> players; //< All the players in the campaign
 
-    public Campaign() {
-    }
+    @OneToMany(mappedBy = "campaign", cascade = CascadeType.ALL)
+    private List<Session> sessions;
 
-    public Campaign(String name, String description, Player gameMaster) {
+    @OneToMany(mappedBy = "campaign")
+    private Set<CharacterGame> characters;
+
+    /**
+     * Constructor for the campaign
+     * @param gamemaster gamemaster of the campaign
+     * @param name name of the campaign
+     */
+    public Campaign(Player gamemaster, String name) {
+
+        if (gamemaster == null) {
+            throw new IllegalArgumentException("Le gamemaster ne peut pas être null.");
+        }
+
+        this.gamemaster = gamemaster;
         this.name = name;
-        this.description = description;
-        this.gameMaster = gameMaster;
+        this.description = "";
     }
 
-    // Ajoute un joueur, sauf s'il est déjà membre (ce qui exclut aussi le Game Master).
+    /**
+     * Adds a player to the campaign
+     * @param player player to add
+     */
     public void addPlayer(Player player) {
-        if (!isMember(player)) {
-            players.add(player);
+        if(!player.equals(this.gamemaster)){
+            this.players.add(player);
         }
     }
 
-    public void removePlayer(Player player) {
-        players.removeIf(p -> p.getId().equals(player.getId()));
-    }
-
-    public boolean isGameMaster(Player player) {
-        return gameMaster.getId().equals(player.getId());
-    }
-
-    // Membre = Game Master ou joueur inscrit dans la campagne.
-    public boolean isMember(Player player) {
-        if (isGameMaster(player)) {
-            return true;
+    /**
+     * Adds 1 or more players to the campaign
+     * @param players players to add
+     */
+    public void addPlayers(List<Player> players) {
+        for(Player player : players){
+            addPlayer(player);
         }
-        for (Player p : players) {
-            if (p.getId().equals(player.getId())) {
-                return true;
+    }
+
+    /**
+     * Adds 1 or more players to the campaign
+     * @param players players to add
+     */
+    public void addPlayers(Set<Player> players) {
+        for(Player player : players){
+            addPlayer(player);
+        }
+    }
+
+    /**
+     * Returns all the player except the gamemaster
+     * @return set of players
+     */
+    public Set<Player> getPlayers() {
+        Set<Player> playersToReturn = new HashSet<>();
+
+        for (Player player : players) {
+            if (!player.equals(gamemaster)) {
+                playersToReturn.add(player);
             }
         }
-        return false;
+        return playersToReturn;
     }
 
-    public Long getId() {
-        return id;
-    }
+    @Override
+    /**    (non-Javadoc)
+     * Redefining toString method
+     * @see java.lang.Object#toString()
+     */
+    public String toString() {
+        String str = "";
 
-    public String getName() {
-        return name;
-    }
+        str += name + "\n";
+        str += "Gamemaster : " + gamemaster.getName() + "\n\n";
+        str += "List of players:\n";
 
-    public void setName(String name) {
-        this.name = name;
-    }
+        for (Player player : players) {
+            if (!player.equals(gamemaster)) {
+                str += "- " + player.getName() + "\n";
+            }
+        }
 
-    public String getDescription() {
-        return description;
-    }
+        str += "\nDescription:\n" + description;
+        
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Player getGameMaster() {
-        return gameMaster;
-    }
-
-    public void setGameMaster(Player gameMaster) {
-        this.gameMaster = gameMaster;
-    }
-
-    public List<Player> getPlayers() {
-        return players;
+        return str;
     }
 }

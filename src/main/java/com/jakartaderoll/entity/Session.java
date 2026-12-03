@@ -1,10 +1,10 @@
-package com.jakartaderoll.entity;
+package com.example.demo.models;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
+import java.sql.Date;
 import java.util.List;
+import java.util.Set;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,79 +13,73 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import lombok.Data;
 
-@Entity
-@Table(name = "sessions")
+@Data 
+@Entity 
 public class Session {
-
-    @Id
+    @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id; //< Session ID
 
-    private LocalDate date;
+    @Column(name="description")
+    private String description; //< Session description
 
-    private String description;
+    @Column(name="date")
+    private Date date; //< Date of the session
 
-    @JsonIgnore
-    @ManyToOne
-    private Campaign campaign;
+    @ManyToMany(mappedBy = "sessions")
+    private Set<EventGame> events; //< All the events that happened in the session
 
-    // Joueurs présents. Le Game Master est présent d'office : on ne le stocke pas (R8).
-    @ManyToMany
-    @JoinTable(name = "session_players",
-            joinColumns = @JoinColumn(name = "session_id"),
-            inverseJoinColumns = @JoinColumn(name = "player_id"))
-    private List<Player> players = new ArrayList<>();
+    @ManyToMany 
+    @JoinTable(
+        name="session_player",
+        joinColumns = @JoinColumn(name="session_id"),
+        inverseJoinColumns = @JoinColumn(name="player_id")
+    )
+    private Set<Player> players; //< All the player involved in a session
 
-    public Session() {
-    }
+    @ManyToOne 
+    @JoinColumn(name="campaign_id")
+    private Campaign campaign; //< Campaign associated to this session
 
-    public Session(LocalDate date, String description, Campaign campaign) {
-        this.date = date;
-        this.description = description;
-        this.campaign = campaign;
-    }
-
-    // Ajoute un joueur présent, sans doublon.
-    public void addPlayer(Player player) {
-        for (Player p : players) {
-            if (p.getId().equals(player.getId())) {
-                return;
+    /**
+     * Constructor for Session
+     * @param players set of players
+     * @note The gamemaster should not be in the list as they are already included in the campaign attribute.
+     */
+    public Session(Set<Player> players) {
+        for (Player player : players) {
+            if (player.equals(campaign.getGamemaster())) {
+                System.out.println("List of players in argument shoudn't include the gamemaster !");
+                continue;
             }
+            this.players.add(player);
         }
-        players.add(player);
+    }
+    
+    /**
+     * Constructor for Session
+     * @param players list of players
+     * @note The gamemaster should not be in the list as they are already included in the campaign attribute.
+     */
+    public Session(List<Player> players) {
+        for (Player player : players) {
+            if (player.equals(campaign.getGamemaster())) {
+                System.out.println("List of players in argument shoudn't include the gamemaster !");
+                continue;
+            }
+            this.players.add(player);
+        }
     }
 
-    public Long getId() {
-        return id;
+    /**
+     * Add a player to the present players
+     * @param player player to add
+     */
+    public void addPlayer(Player player) {
+        this.players.add(player);
     }
 
-    public LocalDate getDate() {
-        return date;
-    }
-
-    public void setDate(LocalDate date) {
-        this.date = date;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Campaign getCampaign() {
-        return campaign;
-    }
-
-    public void setCampaign(Campaign campaign) {
-        this.campaign = campaign;
-    }
-
-    public List<Player> getPlayers() {
-        return players;
-    }
+    
 }

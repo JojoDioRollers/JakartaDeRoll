@@ -1,105 +1,92 @@
-package com.jakartaderoll.entity;
+package com.example.demo.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import lombok.Data;
 
-@Entity
-@Table(name = "character_games")
+@Data 
+@Entity 
+/**
+ * Class for a Characyer
+ */
 public class CharacterGame {
 
-    @Id
+    @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id; //< Character ID
 
-    private String name;
+    @Column(name="name")
+    private String name; //< Character's name
 
-    private String description;
-
-    @Column(length = 2000)
-    private String notes;
-
-    // true quand le propriétaire est le Game Master de la campagne (R6).
-    private boolean npc;
+    @Column(name="description")
+    private String description; //< Character's description
+    
+    @Column(name="notes")
+    private String notes; //< Notes about this character
 
     @ManyToOne
-    private Player owner;
+    @JoinColumn(name="campaign_id") 
+    private Campaign campaign; //< The campaign the character is in
 
-    @JsonIgnore
-    @ManyToOne
-    private Campaign campaign;
+    @ManyToOne 
+    @JoinColumn(name="player_id")
+    private Player player; //< Player associated to the character (default=gamemaster)
 
-    // La fiche est créée et supprimée avec le personnage (R7).
-    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    private CharacterSheet sheet;
+    @OneToOne 
+    @JoinColumn(name="character_sheet_id")
+    private CharacterSheet characterSheet; //< Character sheet
 
-    public CharacterGame() {
-    }
+    /**
+     * Constructor for the Character
+     * @param name character's name
+     * @param description character's description
+     * @param notes notes about the character
+     * @param campaign campaign the character is in
+     */
+    public CharacterGame(String name, String description, String notes, Campaign campaign, CharacterSheet characterSheet) {
 
-    public Long getId() {
-        return id;
-    }
+        if (campaign == null) {
+            throw new IllegalArgumentException("La campagne ne peut pas être null.");
+        }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
         this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
         this.description = description;
-    }
-
-    public String getNotes() {
-        return notes;
-    }
-
-    public void setNotes(String notes) {
         this.notes = notes;
-    }
-
-    public boolean isNpc() {
-        return npc;
-    }
-
-    public void setNpc(boolean npc) {
-        this.npc = npc;
-    }
-
-    public Player getOwner() {
-        return owner;
-    }
-
-    public void setOwner(Player owner) {
-        this.owner = owner;
-    }
-
-    public Campaign getCampaign() {
-        return campaign;
-    }
-
-    public void setCampaign(Campaign campaign) {
         this.campaign = campaign;
+        this.characterSheet = characterSheet;
+
+        // Par défaut, le personnage est associé au MJ de la campagne
+        setPlayer(campaign.getGamemaster());
     }
 
-    public CharacterSheet getSheet() {
-        return sheet;
+    /**
+     * Roll a certain type of dice and return its value
+     * @param Roll type of role
+     * @return value of the rolled dice
+     */
+    public int roll(Roll type) {
+
+        if (type == null) {
+            throw new IllegalArgumentException("Le type de dé ne peut pas être null.");
+        }
+
+        return type.roll();
     }
 
-    public void setSheet(CharacterSheet sheet) {
-        this.sheet = sheet;
+    @Override
+    /**    (non-Javadoc)
+     * Redefining the toString method
+     * @see java.lang.Object#toString()
+     */
+    public String toString() {
+        return "Character name : " + name + '\n' +
+                "description : " + description + '\n' +
+                "notes : " + notes;
     }
 }
