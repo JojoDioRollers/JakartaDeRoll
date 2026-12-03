@@ -60,7 +60,7 @@
                                     th:selected="${skill == ability}"></option>
                             </optgroup>
                             <optgroup label="Résistances">
-                                <option th:each="res : ${resistances}" th:value="${res}" th:text="${res}"
+                                <option th:each="res : ${resistances}" th:value="${res.name()}" th:text="${res}"
                                     th:selected="${res.name() == ability}"></option>
                             </optgroup>
                             <optgroup label="Autres">

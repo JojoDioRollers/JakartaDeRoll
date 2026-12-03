@@ -9,48 +9,97 @@
 
     <main class="flex-1">
 
-        <!-- Session banner -->
+        <!-- BANNIÈRE -->
+
         <section class="relative overflow-hidden border-b border-gold/40">
 
             <img th:src="@{/images/backgrounds/hero.webp}" class="absolute inset-0 w-full h-full object-cover" alt="">
 
-            <div class="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/90 to-obsidian/60"></div>
+            <div class="absolute inset-0 bg-gradient-to-r
+                        from-obsidian via-obsidian/90 to-obsidian/60">
+            </div>
 
-            <div class="relative max-w-7xl mx-auto px-6 py-16">
+            <div class="relative max-w-7xl mx-auto px-6 py-10">
 
                 <a th:href="@{/campaigns/{id}(id=${campaign.id})}" class="text-muted hover:text-gold transition">
+
                     ← Retour à la campagne
+
                 </a>
 
-                <p th:text="${campaign.name}" class="font-title text-gold tracking-widest mt-8 mb-4">
-                </p>
+                <div class="flex flex-wrap items-end
+                            justify-between gap-6 mt-6">
 
-                <h1 class="font-title text-4xl md:text-5xl font-bold mb-4">
-                    Session du
-                    <span th:text="${#dates.format(gameSession.date, 'dd/MM/yyyy')}"></span>
-                </h1>
+                    <div class="min-w-0">
 
-                <p th:text="${gameSession.description}" class="text-muted text-xl max-w-3xl whitespace-pre-wrap mb-8">
-                </p>
+                        <p th:text="${campaign.name}" class="font-title text-gold text-sm
+                                  tracking-widest mb-3">
+                        </p>
 
-                <div class="flex flex-wrap gap-4">
+                        <h1 class="font-title text-3xl md:text-4xl
+                                   font-bold mb-3">
 
-                    <a th:if="${isGameMaster}"
-                        th:href="@{/campaigns/{id}/event-games/new(id=${campaign.id},sessionId=${gameSession.id})}"
-                        class="bg-blood border border-gold px-6 py-3 font-title hover:bg-blood-light transition">
-                        + Créer un événement
-                    </a>
+                            Session du
 
-                    <a th:href="@{/campaigns/{id}/dice(id=${campaign.id})}"
-                        class="border border-gold/60 bg-steel px-6 py-3 font-title hover:border-gold transition">
-                        Lancer les dés
-                    </a>
+                            <span th:text="${#dates.format(gameSession.date, 'dd/MM/yyyy')}">
+                            </span>
 
-                    <a th:if="${isGameMaster}"
-                        th:href="@{/campaigns/{id}/sessions/{sid}/edit(id=${campaign.id},sid=${gameSession.id})}"
-                        class="border border-gold/60 px-6 py-3 font-title hover:bg-steel transition">
-                        Modifier la session
-                    </a>
+                        </h1>
+
+                        <p th:text="${gameSession.description}" class="text-muted text-lg max-w-2xl
+                                  whitespace-pre-wrap wrap-anywhere">
+                        </p>
+
+                    </div>
+
+                    <!-- Actions globales -->
+
+                    <div class="flex flex-wrap items-center gap-3">
+
+                        <!-- Dés -->
+
+                        <a th:href="@{/campaigns/{id}/dice(id=${campaign.id})}" class="flex items-center justify-center gap-3
+                                  bg-blood border border-gold/60
+                                  px-5 py-3 font-title text-sm
+                                  hover:bg-blood-light transition">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                class="w-5 h-5">
+
+                                <rect x="3" y="3" width="18" height="18" rx="3" />
+                                <circle cx="7.5" cy="7.5" r="0.8" />
+                                <circle cx="16.5" cy="7.5" r="0.8" />
+                                <circle cx="12" cy="12" r="0.8" />
+                                <circle cx="7.5" cy="16.5" r="0.8" />
+                                <circle cx="16.5" cy="16.5" r="0.8" />
+
+                            </svg>
+
+                            Lancer les dés
+
+                        </a>
+
+                        <!-- Modifier la session -->
+
+                        <a th:if="${isGameMaster}" th:href="@{/campaigns/{id}/sessions/{sid}/edit(
+                                    id=${campaign.id},sid=${gameSession.id})}" class="flex items-center justify-center gap-3
+                                  border border-gold/40 bg-obsidian/60
+                                  px-5 py-3 font-title text-sm
+                                  hover:border-gold transition">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                class="w-4 h-4">
+
+                                <path d="m16 3 5 5L8 21H3v-5L16 3z" />
+                                <path d="m13 6 5 5" />
+
+                            </svg>
+
+                            Modifier la session
+
+                        </a>
+
+                    </div>
 
                 </div>
 
@@ -58,92 +107,200 @@
 
         </section>
 
-        <div class="max-w-7xl mx-auto px-6 py-12">
+        <!-- CONTENU -->
 
-            <!-- Flash message -->
-            <div th:if="${message != null}" th:text="${message}"
-                class="bg-green-900/30 border border-green-700 text-green-300 p-4 mb-8">
+        <div class="max-w-7xl mx-auto px-6 py-10">
+
+            <!-- Message de confirmation -->
+
+            <div th:if="${message != null}" th:text="${message}" class="bg-green-900/30 border border-green-700
+                        text-green-300 p-4 mb-8">
             </div>
 
-            <div class="grid lg:grid-cols-3 gap-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3
+                        gap-8 items-start">
 
-                <!-- Events -->
-                <section class="lg:col-span-2">
+                <!-- ÉVÉNEMENTS -->
 
-                    <div class="mb-8">
+                <section class="lg:col-span-2 min-w-0">
 
-                        <p class="text-gold font-title text-xs tracking-widest mb-2">
-                            ✦ Le récit prend vie ✦
-                        </p>
+                    <!-- En-tête -->
 
-                        <h2 class="font-title text-3xl mb-2">
-                            Événements
-                        </h2>
+                    <div class="flex flex-wrap items-center
+                                justify-between gap-4 mb-6">
 
-                        <p class="text-muted text-lg">
-                            Retrouvez les moments marquants de cette session.
-                        </p>
+                        <div>
+
+                            <p class="font-title text-gold text-xs
+                                      tracking-widest mb-2">
+
+                                ✦ Le récit prend vie ✦
+
+                            </p>
+
+                            <div class="flex items-center gap-3">
+
+                                <h2 class="font-title text-2xl md:text-3xl">
+                                    Événements
+                                </h2>
+
+                                <span th:text="${#lists.size(eventGames)}" class="border border-gold/30
+                                             text-gold px-2 py-1 text-sm">
+                                </span>
+
+                            </div>
+
+                            <p class="text-muted mt-2">
+                                Les moments marquants de cette session.
+                            </p>
+
+                        </div>
+
+                        <!-- Créer un événement -->
+
+                        <a th:if="${isGameMaster}" th:href="@{/campaigns/{id}/event-games/new(
+                                    id=${campaign.id},sessionId=${gameSession.id})}" class="bg-blood border border-gold/60
+                                  px-4 py-3 font-title text-sm
+                                  hover:bg-blood-light transition">
+
+                            + Créer un événement
+
+                        </a>
 
                     </div>
 
-                    <!-- Empty state -->
-                    <div th:if="${#lists.isEmpty(eventGames)}"
-                        class="border border-dashed border-gold/40 p-10 text-center">
+                    <!-- Aucun événement -->
 
-                        <p class="font-title text-gold mb-3">
-                            Une histoire reste à écrire
+                    <div th:if="${#lists.isEmpty(eventGames)}" class="border border-dashed border-gold/30
+                                p-10 text-center">
+
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                            class="w-12 h-12 text-gold mx-auto mb-4">
+
+                            <path d="M5 3h12v18H5z" />
+                            <path d="M8 7h6M8 11h6M8 15h4" />
+
+                        </svg>
+
+                        <p class="font-title text-lg text-gold mb-2">
+                            L'histoire reste à écrire
                         </p>
 
                         <p class="text-muted">
-                            Aucun événement n'a encore été enregistré.
+                            Aucun événement pour cette session.
                         </p>
 
                     </div>
 
-                    <!-- Event list -->
-                    <div class="space-y-5">
+                    <!-- Cartes des événements -->
 
-                        <article th:each="event : ${eventGames}" class="bg-steel border border-gold/40 p-6">
+                    <div class="space-y-4">
 
-                            <h3 th:text="${event.name}" class="font-title text-2xl mb-3">
-                            </h3>
+                        <article th:each="event : ${eventGames}" class="bg-steel border border-gold/40
+                                        p-5 hover:border-gold transition">
 
-                            <p th:text="${event.description}" class="text-muted text-lg whitespace-pre-wrap mb-5">
+                            <!-- Identité de l'événement -->
+
+                            <div class="flex items-center gap-4 mb-4">
+
+                                <div class="w-12 h-12 shrink-0
+                                            bg-obsidian border border-gold/40
+                                            flex items-center justify-center">
+
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        class="w-6 h-6 text-gold">
+
+                                        <path d="M6 3h12v18H6z" />
+                                        <path d="M9 7h6M9 11h6M9 15h4" />
+
+                                    </svg>
+
+                                </div>
+
+                                <h3 th:text="${event.name}" class="font-title text-xl
+                                           wrap-anywhere min-w-0">
+                                </h3>
+
+                            </div>
+
+                            <!-- Description -->
+
+                            <p th:text="${event.description}" class="text-muted text-lg leading-relaxed
+                                      whitespace-pre-wrap wrap-anywhere mb-5">
                             </p>
 
-                            <!-- Characters involved -->
-                            <div th:if="${!#sets.isEmpty(event.characters)}"
-                                class="border-t border-gold/30 pt-4 mb-5">
+                            <!-- Personnages impliqués -->
 
-                                <h4 class="font-title text-gold text-sm mb-3">
+                            <div class="border-t border-gold/30 pt-4">
+
+                                <p class="font-title text-xs text-gold mb-3">
                                     Personnages impliqués
-                                </h4>
+                                </p>
+
+                                <p th:if="${#sets.isEmpty(event.characters)}" class="text-muted text-sm">
+
+                                    Aucun personnage associé.
+
+                                </p>
 
                                 <div class="flex flex-wrap gap-2">
 
-                                    <span th:each="character : ${event.characters}" th:text="${character.name}"
-                                        class="bg-obsidian border border-gold/30 px-3 py-1">
-                                    </span>
+                                    <a th:each="character : ${event.characters}" th:href="@{/campaigns/{id}/character-games/{cid}(
+                                                id=${campaign.id},cid=${character.id})}" th:text="${character.name}"
+                                        class="bg-obsidian border border-gold/30
+                                              px-3 py-2 text-sm text-parchment
+                                              hover:border-gold hover:text-gold
+                                              transition wrap-anywhere">
+                                    </a>
 
                                 </div>
 
                             </div>
 
-                            <!-- Event actions -->
-                            <div th:if="${isGameMaster}" class="flex flex-wrap gap-3">
+                            <!-- Actions du MJ -->
 
-                                <a th:href="@{/campaigns/{id}/event-games/{eid}/edit(id=${campaign.id},eid=${event.id})}"
-                                    class="border border-gold/50 px-4 py-2 font-title text-sm hover:bg-obsidian transition">
-                                    Modifier
+                            <div th:if="${isGameMaster}" class="flex items-center justify-end gap-2
+                                        border-t border-gold/30 pt-4 mt-4">
+
+                                <!-- Modifier -->
+
+                                <a th:href="@{/campaigns/{id}/event-games/{eid}/edit(
+                                            id=${campaign.id},eid=${event.id},
+                                             returnSessionId=${gameSession.id})}" title="Modifier l'événement"
+                                    aria-label="Modifier l'événement" class="border border-gold/40 p-3
+                                          text-gold hover:bg-gold/10 transition">
+
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        class="w-4 h-4">
+
+                                        <path d="m16 3 5 5L8 21H3v-5L16 3z" />
+                                        <path d="m13 6 5 5" />
+
+                                    </svg>
+
                                 </a>
 
-                                <form
-                                    th:action="@{/campaigns/{id}/event-games/{eid}/delete(id=${campaign.id},eid=${event.id})}"
-                                    method="post" onsubmit="return confirm('Supprimer cet événement ?')">
+                                <!-- Supprimer -->
 
-                                    <button type="submit"
-                                        class="border border-blood-light text-red-300 px-4 py-2 font-title text-sm hover:bg-blood cursor-pointer transition">
-                                        Supprimer
+                                <form th:action="@{/campaigns/{id}/event-games/{eid}/delete(
+                                                 id=${campaign.id},eid=${event.id},
+                                             returnSessionId=${gameSession.id})}" method="post">
+
+                                    <button type="submit" title="Supprimer l'événement"
+                                        aria-label="Supprimer l'événement" class="border border-blood-light
+                                                   p-3 text-red-400
+                                                   hover:bg-blood/30
+                                                   cursor-pointer transition">
+
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                            class="w-4 h-4">
+
+                                            <path d="M3 6h18M9 6V3h6v3" />
+                                            <path d="M5 6l1 15h12l1-15" />
+                                            <path d="M10 10v7M14 10v7" />
+
+                                        </svg>
+
                                     </button>
 
                                 </form>
@@ -156,95 +313,174 @@
 
                 </section>
 
-                <!-- Sidebar -->
-                <aside class="space-y-8">
+                <!-- BARRE LATÉRALE -->
 
-                    <!-- Attendance -->
-                    <section class="bg-steel border border-gold/40 p-6">
+                <aside class="min-w-0 lg:sticky lg:top-6">
 
-                        <h2 class="font-title text-xl text-gold mb-6">
-                            Joueurs présents
-                        </h2>
+                    <!-- Présences -->
 
-                        <!-- Game Master -->
-                        <div class="bg-obsidian border border-gold/30 p-4 mb-4">
+                    <section class="bg-steel border border-gold/40 p-5">
 
-                            <p th:text="${campaign.gamemaster.name}" class="font-title text-lg">
-                            </p>
+                        <!-- En-tête -->
 
-                            <p class="text-gold text-sm">
-                                Maître du jeu
-                            </p>
+                        <div class="flex items-center gap-3 mb-4">
 
-                            <p class="text-green-400 text-sm mt-2">
-                                ● Présent
-                            </p>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                class="w-6 h-6 text-gold">
+
+                                <circle cx="9" cy="7" r="3" />
+                                <path d="M3 21v-3a6 6 0 0 1 12 0v3" />
+                                <path d="M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v2" />
+
+                            </svg>
+
+                            <h2 class="font-title text-xl text-gold">
+                                Présences
+                            </h2>
 
                         </div>
 
-                        <!-- Players -->
-                        <div class="space-y-3">
+                        <!-- Compteur -->
 
-                            <div th:each="member : ${campaign.players}"
-                                th:with="present=${#lists.contains(gameSession.players.![id], member.id)}"
-                                class="bg-obsidian border border-gold/20 p-4">
+                        <div class="bg-obsidian border border-gold/20
+                                    p-4 mb-5">
 
-                                <p th:text="${member.name}" class="font-title mb-2">
-                                </p>
+                            <div class="flex items-center justify-between">
 
-                                <p th:if="${present}" class="text-green-400 text-sm">
-                                    ● Présent
-                                </p>
+                                <span class="text-muted">
+                                    Participants
+                                </span>
 
-                                <p th:unless="${present}" class="text-muted text-sm">
-                                    ● Absent
-                                </p>
+                                <span class="text-xl text-gold"
+                                    th:text="|${gameSession.players.size() + 1} / ${campaign.players.size() + 1}|">
+                                </span>
 
-                                <!-- Mark present -->
-                                <form th:if="${isGameMaster and !present}"
-                                    th:action="@{/campaigns/{id}/sessions/{sid}/players/{mid}(id=${campaign.id},sid=${gameSession.id},mid=${member.id})}"
-                                    method="post" class="mt-3">
+                            </div>
 
-                                    <button type="submit"
-                                        class="w-full border border-gold/40 py-2 text-sm text-gold hover:bg-steel cursor-pointer transition">
-                                        Marquer présent
-                                    </button>
+                            <div class="h-1.5 bg-steel mt-3 overflow-hidden">
 
-                                </form>
-
-                                <!-- Mark absent -->
-                                <form th:if="${isGameMaster and present}"
-                                    th:action="@{/campaigns/{id}/sessions/{sid}/players/{mid}/remove(id=${campaign.id},sid=${gameSession.id},mid=${member.id})}"
-                                    method="post" class="mt-3">
-
-                                    <button type="submit"
-                                        class="w-full border border-gold/40 py-2 text-sm text-muted hover:text-parchment cursor-pointer transition">
-                                        Marquer absent
-                                    </button>
-
-                                </form>
+                                <div class="h-full bg-gold"
+                                    th:style="|width: ${(gameSession.players.size() + 1) * 100.0 / (campaign.players.size() + 1)}%;|">
+                                </div>
 
                             </div>
 
                         </div>
 
-                    </section>
+                        <!-- Maître du jeu -->
 
-                    <!-- Campaign history -->
-                    <section class="bg-steel border border-gold/40 p-6">
+                        <div class="flex items-center gap-3
+                                    border-b border-gold/20 pb-4">
 
-                        <h2 class="font-title text-xl text-gold mb-3">
-                            Chronique
-                        </h2>
+                            <div class="w-10 h-10 shrink-0
+                                        bg-obsidian border border-gold/40
+                                        flex items-center justify-center
+                                        text-gold text-xl">
 
-                        <p class="text-muted mb-5">
-                            Retrouvez tous les événements de la campagne.
-                        </p>
+                                ♛
 
-                        <a th:href="@{/campaigns/{id}/history(id=${campaign.id})}"
-                            class="block text-center border border-gold/50 px-4 py-3 font-title text-sm hover:bg-obsidian transition">
-                            Voir la chronique →
-                        </a>
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+
+                                <p th:text="${campaign.gamemaster.name}" class="font-title text-sm wrap-anywhere">
+                                </p>
+
+                                <p class="text-gold text-xs">
+                                    Maître du jeu
+                                </p>
+
+                            </div>
+
+                            <span class="text-green-400 text-xs">
+                                ● Présent
+                            </span>
+
+                        </div>
+
+                        <!-- Joueurs -->
+
+                        <div th:each="member : ${campaign.players}"
+                            th:with="present=${#lists.contains(gameSession.players.![id], member.id)}"
+                            class="border-b border-gold/20 py-4 last:border-b-0">
+
+                            <div class="flex items-center gap-3">
+
+                                <div class="w-10 h-10 shrink-0
+                                            bg-obsidian border border-gold/30
+                                            flex items-center justify-center">
+
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                        class="w-5 h-5 text-gold">
+
+                                        <circle cx="12" cy="8" r="4" />
+                                        <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+
+                                    </svg>
+
+                                </div>
+
+                                <div class="flex-1 min-w-0">
+
+                                    <p th:text="${member.name}" class="font-title text-sm wrap-anywhere">
+                                    </p>
+
+                                    <p class="text-muted text-xs">
+                                        Joueur
+                                    </p>
+
+                                </div>
+
+                                <span th:if="${present}" class="text-green-400 text-xs">
+
+                                    ● Présent
+
+                                </span>
+
+                                <span th:unless="${present}" class="text-muted text-xs">
+
+                                    ● Absent
+
+                                </span>
+
+                            </div>
+
+                            <!-- Marquer présent -->
+
+                            <form th:if="${isGameMaster and !present}" th:action="@{/campaigns/{id}/sessions/{sid}/players/{mid}(
+                                             id=${campaign.id},sid=${gameSession.id},mid=${member.id})}" method="post"
+                                class="mt-3">
+
+                                <button type="submit" class="w-full border border-gold/40
+                                               py-2 text-sm text-gold
+                                               hover:bg-gold/10
+                                               cursor-pointer transition">
+
+                                    + Marquer présent
+
+                                </button>
+
+                            </form>
+
+                            <!-- Marquer absent -->
+
+                            <form th:if="${isGameMaster and present}" th:action="@{/campaigns/{id}/sessions/{sid}/players/{mid}/remove(
+                                             id=${campaign.id},sid=${gameSession.id},mid=${member.id})}" method="post"
+                                class="mt-3">
+
+                                <button type="submit" class="w-full border border-gold/20
+                                               py-2 text-sm text-muted
+                                               hover:text-red-400
+                                               hover:border-blood-light
+                                               cursor-pointer transition">
+
+                                    Retirer la présence
+
+                                </button>
+
+                            </form>
+
+                        </div>
 
                     </section>
 

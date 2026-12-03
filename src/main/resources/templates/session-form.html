@@ -35,7 +35,7 @@
                 </p>
 
                 <h1 class="font-title text-3xl font-bold mb-3"
-                    th:text="${gameSession.id == null ? 'Créer une session' : 'Modifier la session'}">
+                    th:text="${(gameSession.id == null or gameSession.id == 0) ? 'Créer une session' : 'Modifier la session'}">
                 </h1>
 
                 <p class="text-muted text-lg">
@@ -55,7 +55,7 @@
             </div>
 
             <form th:object="${gameSession}"
-                th:action="${gameSession.id == null} ? @{/campaigns/{id}/sessions(id=${campaign.id})} : @{/campaigns/{id}/sessions/{sid}/edit(id=${campaign.id},sid=${gameSession.id})}"
+                th:action="${(gameSession.id == null or gameSession.id == 0)} ? @{/campaigns/{id}/sessions(id=${campaign.id})} : @{/campaigns/{id}/sessions/{sid}/edit(id=${campaign.id},sid=${gameSession.id})}"
                 method="post" class="space-y-6">
 
                 <!-- Date -->
@@ -66,7 +66,7 @@
                     </label>
 
                     <input type="date" id="date" name="date"
-                        th:value="${gameSession.date != null ? gameSession.date : #temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                        th:value="${gameSession.date != null ? #dates.format(gameSession.date, 'yyyy-MM-dd') : #temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
                         required
                         class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold scheme-dark">
 
@@ -87,7 +87,7 @@
 
                 <!-- Submit -->
                 <button type="submit"
-                    th:text="${gameSession.id == null ? 'Créer la session' : 'Enregistrer les modifications'}"
+                    th:text="${(gameSession.id == null or gameSession.id == 0) ? 'Créer la session' : 'Enregistrer les modifications'}"
                     class="w-full font-title font-semibold bg-blood border border-gold px-6 py-4 mt-4 cursor-pointer hover:bg-blood-light transition duration-300">
                 </button>
 

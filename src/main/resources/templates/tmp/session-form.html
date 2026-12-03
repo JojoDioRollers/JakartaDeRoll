@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head"></head>
+
+<body class="min-h-screen flex flex-col bg-obsidian text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="relative flex-1 flex items-center justify-center px-6 py-16 overflow-hidden">
+
+        <div class="absolute inset-0 bg-obsidian/80"></div>
+
+        <!-- Session form -->
+        <div class="relative z-10 w-full max-w-2xl bg-obsidian/95 border border-gold/60 p-8 md:p-12 shadow-2xl">
+
+            <div class="text-center mb-8">
+
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                    class="w-14 h-14 mx-auto mb-6 text-gold">
+
+                    <path d="M8 3h12a2 2 0 0 1 2 2v3h-4" />
+                    <path d="M18 8v11a2 2 0 0 1-2 2H4" />
+                    <path d="M8 3a2 2 0 0 0-2 2v12" />
+                    <path d="M2 17h12v2a2 2 0 0 0 4 0" />
+                    <path d="M2 17v2a2 2 0 0 0 2 2" />
+                    <path d="M10 8h4" />
+                    <path d="M10 12h4" />
+
+                </svg>
+
+                <p class="font-title text-gold text-xs tracking-widest mb-4">
+                    ✦ Un nouveau chapitre ✦
+                </p>
+
+                <h1 class="font-title text-3xl font-bold mb-3"
+                    th:text="${gameSession.id == null ? 'Créer une session' : 'Modifier la session'}">
+                </h1>
+
+                <p class="text-muted text-lg">
+                    Poursuivez l'histoire de votre campagne.
+                </p>
+
+                <p th:text="${campaign.name}" class="font-title text-gold mt-3">
+                </p>
+
+            </div>
+
+            <!-- Separator -->
+            <div class="flex items-center gap-4 mb-8">
+                <div class="flex-1 h-px bg-gradient-to-r from-transparent to-gold"></div>
+                <span class="text-gold">✦</span>
+                <div class="flex-1 h-px bg-gradient-to-l from-transparent to-gold"></div>
+            </div>
+
+            <form th:object="${gameSession}"
+                th:action="${gameSession.id == null} ? @{/campaigns/{id}/sessions(id=${campaign.id})} : @{/campaigns/{id}/sessions/{sid}/edit(id=${campaign.id},sid=${gameSession.id})}"
+                method="post" class="space-y-6">
+
+                <!-- Date -->
+                <div>
+
+                    <label for="date" class="block font-title text-sm text-gold mb-2">
+                        Date de la session
+                    </label>
+
+                    <input type="date" id="date" name="date"
+                        th:value="${gameSession.date != null ? gameSession.date : #temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                        required
+                        class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold scheme-dark">
+
+                </div>
+
+                <!-- Description -->
+                <div>
+
+                    <label for="description" class="block font-title text-sm text-gold mb-2">
+                        Description
+                    </label>
+
+                    <textarea id="description" th:field="*{description}" rows="6"
+                        placeholder="Contexte, objectifs ou résumé de la session..."
+                        class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment placeholder:text-muted outline-none focus:border-gold resize-y"></textarea>
+
+                </div>
+
+                <!-- Submit -->
+                <button type="submit"
+                    th:text="${gameSession.id == null ? 'Créer la session' : 'Enregistrer les modifications'}"
+                    class="w-full font-title font-semibold bg-blood border border-gold px-6 py-4 mt-4 cursor-pointer hover:bg-blood-light transition duration-300">
+                </button>
+
+            </form>
+
+            <!-- Back -->
+            <div class="text-center mt-8">
+
+                <a th:href="@{/campaigns/{id}(id=${campaign.id})}" class="text-muted hover:text-gold transition">
+                    ← Retour à la campagne
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+
+</html>

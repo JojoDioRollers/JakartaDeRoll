@@ -16,10 +16,7 @@
         <p th:text="${campaign.name}" class="font-title text-gold tracking-widest mt-8 mb-4"></p>
 
         <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
-            <h1 class="font-title text-4xl font-bold">Chronique</h1>
-            <a th:if="${isGameMaster}" th:href="@{/campaigns/{id}/event-games/new(id=${campaign.id})}" class="bg-blood border border-gold/60 px-5 py-3 font-title text-sm cursor-pointer hover:bg-blood-light transition">
-                + Créer un événement
-            </a>
+            <h1 class="font-title text-4xl font-bold">Historique</h1>
         </div>
 
         <!-- Flash message -->
@@ -70,9 +67,10 @@
                     <form th:if="${!#lists.isEmpty(characterGames)}"
                         th:action="@{/campaigns/{id}/event-games/{eid}/character-games(id=${campaign.id},eid=${event.id})}"
                         method="post" class="flex gap-3">
-                        <select name="characterGameId" aria-label="Personnage"
+                        <select name="characterGameId" required aria-label="Personnage"
                             class="bg-obsidian border border-gold/40 px-3 py-2 text-parchment">
-                            <option th:each="character : ${characterGames}" th:value="${character.id}"
+                            <option value="" disabled selected>Choisir un personnage</option>
+                            <option th:each="character : ${characterGames}" th:unless="${#lists.contains(event.characters.![id], character.id)}" th:value="${character.id}"
                                 th:text="${character.name}"></option>
                         </select>
                         <button type="submit" class="text-gold hover:text-parchment cursor-pointer">+ Associer</button>

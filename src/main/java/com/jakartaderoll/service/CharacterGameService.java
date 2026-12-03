@@ -16,6 +16,7 @@ import com.jakartaderoll.entity.EventGame;
 import com.jakartaderoll.entity.Player;
 import com.jakartaderoll.entity.Res;
 import com.jakartaderoll.entity.Stat;
+import com.jakartaderoll.entity.Skills;
 import com.jakartaderoll.repository.CharacterGameRepository;
 import com.jakartaderoll.repository.EventGameRepository;
 import com.jakartaderoll.repository.PlayerRepository;
@@ -40,7 +41,9 @@ public class CharacterGameService {
 
     public List<CharacterGame> findByCampaign(Long campaignId, Long playerId) {
         campaignService.getForMember(campaignId, playerId);
-        return characterGameRepository.findByCampaignId(campaignId);
+        List<CharacterGame> characters = characterGameRepository.findByCampaignId(campaignId);
+
+        return characters;
     }
 
     public CharacterGame findById(Long characterGameId, Long playerId) {
@@ -82,6 +85,10 @@ public class CharacterGameService {
 
         copyFields(data, characterGame);
 
+        // Initialisation des PV actuels au maximum
+        characterGame.getSheet().setHits_current(
+                characterGame.getSheet().getHits_max());
+
         characterGame.setPlayer(owner);
         characterGame.setCampaign(campaign);
 
@@ -97,7 +104,7 @@ public class CharacterGameService {
 
     @Transactional
     public void delete(Long characterGameId, Long playerId) {
-        CharacterGame characterGame = getForGameMaster(characterGameId, playerId); 
+        CharacterGame characterGame = getForGameMaster(characterGameId, playerId);
 
         // On retire d'abord le personnage de ses événements, sinon la clé étrangère
         // bloque la suppression.
@@ -134,6 +141,7 @@ public class CharacterGameService {
     // On ne recopie jamais l'id, le propriétaire ni la campagne : c'est le
     // serveur qui décide.
     private void copyFields(CharacterGame from, CharacterGame to) {
+        validateSheet(from.getSheet());
         to.setName(from.getName());
         to.setDescription(from.getDescription());
         to.setNotes(from.getNotes());
@@ -166,6 +174,42 @@ public class CharacterGameService {
             sheet.setTraining(training);
 
             sheet.computeDerivedAttributes();
+        }
+    }
+
+    private void validateSheet(CharacterSheet sheet) {
+        if (sheet == null) {
+            return;
+        }
+        checkRange(sheet.getLevel(), 0, 100, "level");
+        checkRange(sheet.getBase_hits(), 1, 1000, "base_hits");
+        checkRange(sheet.getHits_current(), -10000, 10000, "hits_current");
+        checkRange(sheet.getEndurance(), 0, 1000, "endurance");
+        checkRange(sheet.getRecovery(), 0, 100, "recovery");
+        checkRange(sheet.getSize(), -4, 10, "size");
+        checkRange(sheet.getStride(), 0, 1000, "stride");
+        checkRange(sheet.getHeight(), 0, 1000, "height");
+        checkRange(sheet.getWeight(), 0, 100000, "weight");
+        if (!sheet.getBase_stats().isEmpty())
+            checkValues(sheet.getBase_stats(), Stat.values().length);
+        if (!sheet.getBase_res().isEmpty())
+            checkValues(sheet.getBase_res(), Res.values().length);
+        for (int value : sheet.getBase_stats())
+            checkRange(value, 1, 100, "Statistique");
+        for (int value : sheet.getBase_res())
+            checkRange(value, -100, 100, "Résistance");
+        for (Map.Entry<String, Integer> entry : sheet.getTraining().entrySet()) {
+            if (!Skills.list.containsKey(entry.getKey()) || entry.getValue() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Compétence invalide.");
+            }
+            checkRange(entry.getValue(), 0, 100, "Rang de compétence");
+        }
+    }
+
+    private void checkRange(double value, double min, double max, String field) {
+        if (!Double.isFinite(value) || value < min || value > max) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    field + " : valeur attendue entre " + min + " et " + max + ".");
         }
     }
 
