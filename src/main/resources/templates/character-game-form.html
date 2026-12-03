@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head"></head>
+
+<body class="min-h-screen flex flex-col bg-obsidian text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="relative flex-1 px-6 py-12">
+        
+        <div class="absolute inset-0 bg-obsidian/85"></div>
+
+        <div class="relative max-w-5xl mx-auto bg-obsidian/95
+                    border border-gold/60 p-6 md:p-10"
+             th:with="creation=${characterGame.id == null or characterGame.id == 0},
+                      sheet=${characterGame.sheet}">
+
+            <!-- Titre -->
+
+            <div class="text-center mb-8">
+
+                <p class="font-title text-gold text-xs tracking-widest mb-4">
+                    ✦ Forgez votre héros ✦
+                </p>
+
+                <h1 th:text="${creation ? 'Créer un personnage' : 'Modifier le personnage'}"
+                    class="font-title text-3xl font-bold mb-3">
+                </h1>
+
+                <p th:text="${campaign.name}"
+                   class="text-muted text-lg">
+                </p>
+
+            </div>
+
+            <div class="flex items-center gap-4 mb-8">
+                <div class="flex-1 h-px bg-gradient-to-r from-transparent to-gold"></div>
+                <span class="text-gold">✦</span>
+                <div class="flex-1 h-px bg-gradient-to-l from-transparent to-gold"></div>
+            </div>
+
+            <!-- Message d'erreur -->
+
+            <div th:if="${error != null}"
+                 th:text="${error}"
+                 class="border border-blood-light bg-blood/30
+                        text-red-300 p-4 mb-6">
+            </div>
+
+            <!-- Formulaire -->
+
+            <form th:object="${characterGame}"
+                  th:action="${creation}
+                      ? @{/campaigns/{id}/character-games(id=${campaign.id})}
+                      : @{/campaigns/{id}/character-games/{cid}/edit(
+                          id=${campaign.id},cid=${characterGame.id})}"
+                  method="post"
+                  class="space-y-8">
+
+                <!-- IDENTITÉ -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+                        Identité
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <!-- Nom -->
+
+                        <div>
+                            <label for="name"
+                                   class="block text-gold mb-2">
+                                Nom du personnage
+                            </label>
+
+                            <input type="text"
+                                   id="name"
+                                   th:field="*{name}"
+                                   required
+                                   maxlength="255"
+                                   placeholder="Nom de votre héros"
+                                   class="w-full bg-steel border border-gold/40
+                                          px-4 py-3 outline-none focus:border-gold">
+                        </div>
+
+                        <!-- Joueur associé : création par le MJ -->
+
+                        <div th:if="${creation and campaign.gamemaster.id == session.playerId}">
+
+                            <label for="ownerId"
+                                   class="block text-gold mb-2">
+                                Joueur associé
+                            </label>
+
+                            <select id="ownerId"
+                                    name="ownerId"
+                                    class="w-full bg-steel border border-gold/40
+                                           px-4 py-3 outline-none focus:border-gold">
+
+                                <option th:value="${campaign.gamemaster.id}">
+                                    Maître du jeu — PNJ
+                                </option>
+
+                                <option th:each="player : ${campaign.players}"
+                                        th:value="${player.id}"
+                                        th:text="${player.name}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- Création par un joueur -->
+
+                        <div th:if="${creation and campaign.gamemaster.id != session.playerId}">
+
+                            <label class="block text-gold mb-2">
+                                Joueur associé
+                            </label>
+
+                            <div th:text="${session.username}"
+                                 class="bg-steel border border-gold/40 px-4 py-3">
+                            </div>
+
+                        </div>
+
+                        <!-- Modification -->
+
+                        <div th:unless="${creation}">
+
+                            <label class="block text-gold mb-2">
+                                Joueur associé
+                            </label>
+
+                            <div class="bg-steel border border-gold/40 px-4 py-3">
+
+                                <span th:text="${characterGame.player.name}"></span>
+
+                                <span th:if="${characterGame.player.id == campaign.gamemaster.id}"
+                                      class="text-gold">
+                                    — PNJ
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Description -->
+
+                        <div>
+
+                            <label for="description"
+                                   class="block text-gold mb-2">
+                                Description
+                            </label>
+
+                            <textarea id="description"
+                                      th:field="*{description}"
+                                      rows="4"
+                                      placeholder="Histoire et apparence du personnage..."
+                                      class="w-full bg-steel border border-gold/40
+                                             px-4 py-3 resize-y outline-none
+                                             focus:border-gold"></textarea>
+
+                        </div>
+
+                        <!-- Notes -->
+
+                        <div>
+
+                            <label for="notes"
+                                   class="block text-gold mb-2">
+                                Notes
+                            </label>
+
+                            <textarea id="notes"
+                                      th:field="*{notes}"
+                                      rows="4"
+                                      placeholder="Informations complémentaires..."
+                                      class="w-full bg-steel border border-gold/40
+                                             px-4 py-3 resize-y outline-none
+                                             focus:border-gold"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- CARACTÉRISTIQUES GÉNÉRALES -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+                        Caractéristiques générales
+                    </h2>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+
+                        <!-- Niveau -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="level"
+                                   class="block text-gold mb-2">
+                                Niveau
+                            </label>
+
+                            <input type="number"
+                                   id="level"
+                                   th:field="*{sheet.level}"
+                                   min="0"
+                                   max="100"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- PV de base -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="base_hits"
+                                   class="block text-gold mb-2">
+                                Points de vie de base
+                            </label>
+
+                            <input type="number"
+                                   id="base_hits"
+                                   th:field="*{sheet.base_hits}"
+                                   min="1"
+                                   max="1000"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- PV actuels -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label class="block text-gold mb-2">
+                                Points de vie actuels
+                            </label>
+
+                            <div th:if="${creation}"
+                                 class="text-muted py-2">
+                                Maximum à la création
+                            </div>
+
+                            <input th:unless="${creation}"
+                                   type="number"
+                                   th:field="*{sheet.hits_current}"
+                                   min="0"
+                                   max="100000"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- Endurance -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="endurance"
+                                   class="block text-gold mb-2">
+                                Endurance
+                            </label>
+
+                            <input type="number"
+                                   id="endurance"
+                                   th:field="*{sheet.endurance}"
+                                   min="0"
+                                   max="1000"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- Récupération -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="recovery"
+                                   class="block text-gold mb-2">
+                                Récupération
+                            </label>
+
+                            <input type="number"
+                                   id="recovery"
+                                   th:field="*{sheet.recovery}"
+                                   min="0"
+                                   max="100"
+                                   step="any"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- Catégorie de taille -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="size"
+                                   class="block text-gold mb-2">
+                                Catégorie de taille
+                            </label>
+
+                            <input type="number"
+                                   id="size"
+                                   th:field="*{sheet.size}"
+                                   min="-4"
+                                   max="10"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- Foulée -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="stride"
+                                   class="block text-gold mb-2">
+                                Foulée (pieds)
+                            </label>
+
+                            <input type="number"
+                                   id="stride"
+                                   th:field="*{sheet.stride}"
+                                   min="0"
+                                   max="1000"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- Taille -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="height"
+                                   class="block text-gold mb-2">
+                                Taille (pouces)
+                            </label>
+
+                            <input type="number"
+                                   id="height"
+                                   th:field="*{sheet.height}"
+                                   min="0"
+                                   max="1000"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                        <!-- Poids -->
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <label for="weight"
+                                   class="block text-gold mb-2">
+                                Poids (livres)
+                            </label>
+
+                            <input type="number"
+                                   id="weight"
+                                   th:field="*{sheet.weight}"
+                                   min="0"
+                                   max="100000"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 outline-none focus:border-gold">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- STATISTIQUES DE BASE -->
+
+                <details open class="border border-gold/40 bg-steel/40 p-5">
+
+                    <summary class="font-title text-lg text-gold cursor-pointer">
+                        Statistiques de base
+                    </summary>
+                    <br>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+
+                        <div th:each="stat, status : ${stats}"
+                             class="bg-steel border border-gold/30 p-3">
+
+                            <label th:for="|stat-${stat}|"
+                                   class="block text-gold text-center mb-2"
+                                   th:switch="${stat.name()}">
+
+                                <span th:case="'AGILITY'">Agilité</span>
+                                <span th:case="'CONSTITUTION'">Constitution</span>
+                                <span th:case="'EMPATHY'">Empathie</span>
+                                <span th:case="'INTUITION'">Intuition</span>
+                                <span th:case="'MEMORY'">Mémoire</span>
+                                <span th:case="'PRESENCE'">Présence</span>
+                                <span th:case="'QUICKNESS'">Vivacité</span>
+                                <span th:case="'REASONING'">Raisonnement</span>
+                                <span th:case="'SELF_DISCIPLINE'">Maîtrise de soi</span>
+                                <span th:case="'STRENGTH'">Force</span>
+                                <span th:case="*" th:text="${stat}"></span>
+
+                            </label>
+
+                            <input type="number"
+                                   th:id="|stat-${stat}|"
+                                   th:name="|sheet.base_stats[${status.index}]|"
+                                   th:value="${sheet.base_stats[status.index]}"
+                                   min="1"
+                                   max="100"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 text-center outline-none focus:border-gold">
+
+                        </div>
+
+                    </div>
+
+                </details>
+
+                <!-- RÉSISTANCES DE BASE -->
+
+                <details class="border border-gold/40 bg-steel/40 p-5">
+
+                    <summary class="font-title text-lg text-gold cursor-pointer">
+                        Résistances de base
+                    </summary>
+                    <br>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+
+                        <div th:each="res, status : ${resistances}"
+                             class="bg-steel border border-gold/30 p-3">
+
+                            <label th:for="|res-${res}|"
+                                   class="block text-gold text-center mb-2"
+                                   th:switch="${res.name()}">
+
+                                <span th:case="'PHYSICAL'">Physique</span>
+                                <span th:case="'FEAR'">Peur</span>
+                                <span th:case="'CHANNELING'">Canalisation</span>
+                                <span th:case="'ESSENCE'">Essence</span>
+                                <span th:case="'MENTALISM'">Mentalisme</span>
+                                <span th:case="*" th:text="${res}"></span>
+
+                            </label>
+
+                            <input type="number"
+                                   th:id="|res-${res}|"
+                                   th:name="|sheet.base_res[${status.index}]|"
+                                   th:value="${sheet.base_res[status.index]}"
+                                   min="-100"
+                                   max="100"
+                                   required
+                                   class="w-full bg-obsidian border border-gold/30
+                                          p-2 text-center outline-none focus:border-gold">
+
+                        </div>
+
+                    </div>
+
+                </details>
+
+                <!-- COMPÉTENCES -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-3">
+                        Compétences
+                    </h2>
+
+                    <p class="text-muted mb-5">
+                        Le rang représente le niveau d'entraînement.
+                        Un rang de 0 retire la compétence.
+                    </p>
+
+                    <!-- Compétences entraînées -->
+
+                    <h3 class="font-title text-sm text-gold mb-4">
+                        Compétences entraînées
+                    </h3>
+
+                    <div th:if="${#maps.isEmpty(sheet.training)}"
+                         class="border border-dashed border-gold/30
+                                p-5 text-center text-muted">
+
+                        Aucune compétence entraînée.
+
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+                        <th:block th:each="entry : ${sheet.training}">
+
+                            <div class="flex items-center gap-3
+                                        bg-steel border border-gold/30 p-4">
+
+                                <label th:for="|skill-${entry.key}|"
+                                       class="flex-1"
+                                       th:switch="${entry.key}">
+
+                                    <span th:case="'Perception'">Perception</span>
+                                    <span th:case="'Tracking'">Pistage</span>
+                                    <span th:case="'Body_Development'">Développement corporel</span>
+                                    <span th:case="'Fortitude'">Robustesse</span>
+                                    <span th:case="'Shield'">Maniement du bouclier</span>
+                                    <span th:case="'Unarmed'">Combat à mains nues</span>
+                                    <span th:case="'Navigation'">Navigation</span>
+                                    <span th:case="'Herbalism'">Herboristerie</span>
+                                    <span th:case="'Medicine'">Médecine</span>
+                                    <span th:case="'Poison_Mastery'">Maîtrise des poisons</span>
+                                    <span th:case="'Climbing'">Escalade</span>
+                                    <span th:case="'Running'">Course</span>
+                                    <span th:case="'Swimming'">Natation</span>
+                                    <span th:case="'Stalking'">Discrétion</span>
+                                    <span th:case="'Trickery'">Ruse</span>
+                                    <span th:case="*" th:text="${entry.key}"></span>
+
+                                </label>
+
+                                <input type="number"
+                                       th:id="|skill-${entry.key}|"
+                                       th:name="|sheet.training[${entry.key}]|"
+                                       th:value="${entry.value}"
+                                       min="0"
+                                       max="100"
+                                       required
+                                       class="w-20 bg-obsidian border border-gold/40
+                                              p-2 text-center outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                        </th:block>
+
+                    </div>
+
+                    <!-- Compétences supplémentaires -->
+
+                    <details class="mt-5 border border-gold/40 bg-steel/40 p-5">
+
+                        <summary class="font-title text-gold cursor-pointer">
+                            + Ajouter d'autres compétences
+                        </summary>
+
+                        <p class="text-muted mt-3 mb-4">
+                            Attribuez un rang supérieur à 0 aux compétences
+                            que vous souhaitez entraîner.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+                            <th:block th:each="skill : ${skills}">
+
+                                <div th:unless="${#maps.containsKey(sheet.training, skill)}"
+                                     class="flex items-center gap-3
+                                            bg-steel border border-gold/30 p-4">
+
+                                    <label th:for="|skill-${skill}|"
+                                           class="flex-1"
+                                           th:switch="${skill}">
+
+                                        <span th:case="'Perception'">Perception</span>
+                                        <span th:case="'Tracking'">Pistage</span>
+                                        <span th:case="'Body_Development'">Développement corporel</span>
+                                        <span th:case="'Fortitude'">Robustesse</span>
+                                        <span th:case="'Shield'">Maniement du bouclier</span>
+                                        <span th:case="'Unarmed'">Combat à mains nues</span>
+                                        <span th:case="'Navigation'">Navigation</span>
+                                        <span th:case="'Herbalism'">Herboristerie</span>
+                                        <span th:case="'Medicine'">Médecine</span>
+                                        <span th:case="'Poison_Mastery'">Maîtrise des poisons</span>
+                                        <span th:case="'Climbing'">Escalade</span>
+                                        <span th:case="'Running'">Course</span>
+                                        <span th:case="'Swimming'">Natation</span>
+                                        <span th:case="'Stalking'">Discrétion</span>
+                                        <span th:case="'Trickery'">Ruse</span>
+                                        <span th:case="*" th:text="${skill}"></span>
+
+                                    </label>
+
+                                    <input type="number"
+                                           th:id="|skill-${skill}|"
+                                           th:name="|sheet.training[${skill}]|"
+                                           value="0"
+                                           min="0"
+                                           max="100"
+                                           required
+                                           class="w-20 bg-obsidian border border-gold/40
+                                                  p-2 text-center outline-none
+                                                  focus:border-gold">
+
+                                </div>
+
+                            </th:block>
+
+                        </div>
+
+                    </details>
+
+                </section>
+
+                <!-- ACTIONS -->
+
+                <div class="flex flex-wrap items-center justify-between
+                            gap-4 border-t border-gold/30 pt-6">
+
+                    <a th:href="@{/campaigns/{id}(id=${campaign.id})}"
+                       class="text-muted hover:text-gold transition">
+
+                        ← Retour à la campagne
+
+                    </a>
+
+                    <button type="submit"
+                            th:text="${creation
+                                ? 'Créer le personnage'
+                                : 'Enregistrer les modifications'}"
+                            class="bg-blood border border-gold
+                                   font-title px-6 py-3
+                                   hover:bg-blood-light cursor-pointer transition">
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+</html>

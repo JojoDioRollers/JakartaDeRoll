@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head"></head>
+
+<body class="min-h-screen flex flex-col bg-obsidian text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="relative flex-1 flex justify-center
+                 px-6 py-12 overflow-hidden">
+
+        <img th:src="@{/images/backgrounds/hero.webp}" class="absolute inset-0 w-full h-full object-cover" alt="">
+
+        <div class="absolute inset-0 bg-obsidian/85"></div>
+
+        <div class="relative w-full max-w-3xl bg-obsidian/95
+                    border border-gold/60 p-6 md:p-10 shadow-2xl">
+
+            <!-- En-tête -->
+
+            <div class="text-center mb-8">
+
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                    class="w-12 h-12 text-gold mx-auto mb-4">
+
+                    <path d="M6 3h12v18H6z" />
+                    <path d="M9 7h6M9 11h6M9 15h4" />
+
+                </svg>
+
+                <p class="font-title text-gold text-xs
+                          tracking-widest mb-3">
+
+                    ✦ Écrivez votre légende ✦
+
+                </p>
+
+                <h1 th:text="${eventGame.id == null
+                            ? 'Créer un événement'
+                            : 'Modifier un événement'}" class="font-title text-3xl font-bold mb-3">
+                </h1>
+
+                <p th:text="${campaign.name}" class="text-muted text-lg">
+                </p>
+
+            </div>
+
+            <!-- Ornement -->
+
+            <div class="flex items-center gap-4 mb-8">
+
+                <div class="flex-1 h-px bg-gradient-to-r
+                            from-transparent to-gold"></div>
+
+                <span class="text-gold">✦</span>
+
+                <div class="flex-1 h-px bg-gradient-to-l
+                            from-transparent to-gold"></div>
+
+            </div>
+
+            <!-- Formulaire -->
+
+            <form th:object="${eventGame}" th:action="${eventGame.id == null}
+                  ? @{/campaigns/{id}/event-games(id=${campaign.id})}
+                  : @{/campaigns/{id}/event-games/{eid}/edit(
+                        id=${campaign.id},eid=${eventGame.id})}" method="post" class="space-y-8">
+
+                <!-- Session d'origine obligatoire -->
+
+                <input type="hidden" name="returnSessionId" th:value="${returnSessionId}">
+
+                <!-- RÉCIT -->
+
+                <section class="space-y-5">
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3">
+
+                        Récit de l'événement
+
+                    </h2>
+
+                    <div>
+
+                        <label for="name" class="block font-title text-sm
+                                   text-gold mb-2">
+
+                            Nom de l'événement
+
+                        </label>
+
+                        <input type="text" id="name" th:field="*{name}" required placeholder="Ex : Arrivée chez Brann"
+                            class="w-full bg-steel border border-gold/40
+                                   px-4 py-3 text-lg outline-none
+                                   focus:border-gold transition">
+
+                    </div>
+
+                    <div>
+
+                        <label for="description" class="block font-title text-sm
+                                   text-gold mb-2">
+
+                            Description
+
+                        </label>
+
+                        <textarea id="description" th:field="*{description}" rows="6"
+                            placeholder="Racontez les faits marquants..." class="w-full bg-steel border border-gold/40
+                                   px-4 py-3 text-lg outline-none
+                                   focus:border-gold resize-y transition">
+                        </textarea>
+
+                    </div>
+
+                </section>
+
+                <!-- PERSONNAGES -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-3">
+
+                        Personnages impliqués
+
+                    </h2>
+
+                    <p class="text-muted mb-5">
+
+                        Sélectionnez les personnages ayant
+                        participé à cet événement.
+
+                    </p>
+
+                    <p th:if="${#lists.isEmpty(characterGames)}" class="text-muted border border-dashed
+                               border-gold/30 p-5 text-center">
+
+                        Aucun personnage dans cette campagne.
+
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                        <label th:each="character : ${characterGames}" class="flex items-center gap-3
+                                   bg-steel border border-gold/30
+                                   p-4 cursor-pointer
+                                   hover:border-gold
+                                   has-checked:border-gold
+                                   has-checked:bg-gold/10 transition">
+
+                            <input type="checkbox" name="characterId" th:value="${character.id}" th:checked="${eventGame.characters != null
+                                    and eventGame.characters.![id].contains(character.id)}"
+                                class="w-4 h-4 shrink-0 accent-gold">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                class="w-7 h-7 shrink-0 text-gold">
+
+                                <path d="M3 3l14 14M3 3v5l4-1" />
+                                <path d="M21 3L7 17M21 3v5l-4-1" />
+                                <path d="M4 14l6 6M14 14l6 6" />
+                                <path d="M4 20l3-3M20 20l-3-3" />
+
+                            </svg>
+
+                            <div class="min-w-0">
+
+                                <p th:text="${character.name}" class="font-title text-sm wrap-anywhere">
+                                </p>
+
+                                <p th:text="${character.player.id == campaign.gamemaster.id
+                                            ? 'PNJ'
+                                            : character.player.name}" class="text-muted text-sm wrap-anywhere">
+                                </p>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                </section>
+
+                <!-- SESSIONS -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-3">
+
+                        Sessions associées
+
+                    </h2>
+
+                    <p class="text-muted mb-5">
+
+                        Cet événement est associé à la session actuelle.
+                        Vous pouvez également l'associer à d'autres sessions.
+
+                    </p>
+
+                    <!-- La session actuelle est toujours associée -->
+
+                    <input type="hidden" name="sessionId" th:value="${returnSessionId}">
+
+                    <div class="space-y-3">
+
+                        <label th:each="s : ${sessions}" class="flex items-center gap-4
+                                   bg-steel border border-gold/30
+                                   p-4 cursor-pointer
+                                   hover:border-gold
+                                   has-checked:border-gold
+                                   has-checked:bg-gold/10 transition">
+
+                            <!-- Session actuelle : non décochable -->
+
+                            <input th:if="${returnSessionId == s.id}" type="checkbox" checked disabled
+                                class="w-4 h-4 shrink-0 accent-gold">
+
+                            <!-- Autres sessions : sélection libre -->
+
+                            <input th:if="${returnSessionId != s.id}" type="checkbox" name="sessionId"
+                                th:value="${s.id}" th:checked="${eventGame.sessions != null
+                                    and eventGame.sessions.![id].contains(s.id)}" class="w-4 h-4 shrink-0 accent-gold">
+
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                class="w-6 h-6 shrink-0 text-gold">
+
+                                <rect x="3" y="5" width="18" height="16" rx="1" />
+                                <path d="M16 3v4M8 3v4M3 10h18" />
+
+                            </svg>
+
+                            <div class="flex-1 min-w-0">
+
+                                <p th:text="${#dates.format(s.date, 'dd/MM/yyyy')}" class="font-title text-sm">
+                                </p>
+
+                                <p th:text="${s.description}" class="text-muted text-sm truncate">
+                                </p>
+
+                            </div>
+
+                            <span th:if="${returnSessionId == s.id}" class="text-gold text-xs">
+
+                                Session actuelle
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </section>
+
+                <!-- VALIDATION -->
+
+                <div class="border-t border-gold/30 pt-6">
+
+                    <button type="submit" class="w-full bg-blood border border-gold/60
+                               px-5 py-4 font-title text-sm
+                               cursor-pointer hover:bg-blood-light
+                               transition">
+
+                        Enregistrer l'événement
+
+                    </button>
+
+                    <a th:href="@{/campaigns/{id}/sessions/{sid}(
+                            id=${campaign.id},sid=${returnSessionId})}" class="block text-center text-muted mt-4
+                               hover:text-gold transition">
+
+                        Annuler et retourner à la session
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+
+</html>

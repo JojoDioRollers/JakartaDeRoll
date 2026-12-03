@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head"></head>
+
+<body class="min-h-screen flex flex-col bg-obsidian
+             text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="relative flex-1 px-6 py-12">
+
+        <div class="absolute inset-0 bg-obsidian/85"></div>
+
+        <div class="relative max-w-5xl mx-auto bg-obsidian/95
+                    border border-gold/60 p-6 md:p-10" th:with="sheet=${characterGame.sheet}">
+
+            <!-- Navigation -->
+
+            <div class="flex flex-wrap justify-between
+                        items-center gap-4 mb-10">
+
+                <a th:href="@{/campaigns/{id}(id=${campaign.id})}" class="text-muted hover:text-gold transition">
+
+                    ← Retour à la campagne
+
+                </a>
+
+                <a th:if="${isGameMaster}" th:href="@{/campaigns/{id}/character-games/{cid}/edit(
+                            id=${campaign.id},cid=${characterGame.id})}" class="font-title text-sm bg-blood
+                          border border-gold/60 px-4 py-3
+                          hover:bg-blood-light transition">
+
+                    Modifier la fiche
+
+                </a>
+
+            </div>
+
+            <!-- Identité du personnage -->
+
+            <section class="text-center mb-10">
+
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    class="w-16 h-16 text-gold mx-auto mb-5">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+                    <path d="M12 6v11M8 11h8" />
+
+                </svg>
+
+                <p class="font-title text-gold text-xs
+                          tracking-widest mb-4">
+
+                    ✦ Fiche de personnage ✦
+
+                </p>
+
+                <h1 th:text="${characterGame.name}" class="font-title text-4xl md:text-5xl
+                           font-bold mb-4 wrap-anywhere">
+                </h1>
+
+                <p class="text-muted text-xl">
+
+                    Incarné par
+
+                    <span th:text="${characterGame.player.name}" class="text-gold">
+                    </span>
+
+                </p>
+
+                <span th:text="${characterGame.player.id == campaign.gamemaster.id
+                               ? 'Personnage non-joueur'
+                               : 'Personnage joueur'}" class="inline-block mt-4 font-title text-xs
+                             border border-gold/40 text-gold px-3 py-2">
+                </span>
+
+                <p th:text="${campaign.name}" class="text-muted mt-3">
+                </p>
+
+            </section>
+
+            <!-- Ornament -->
+
+            <div class="flex items-center gap-4 mb-8">
+
+                <div class="flex-1 h-px bg-gradient-to-r
+                            from-transparent to-gold">
+                </div>
+
+                <span class="text-gold">✦</span>
+
+                <div class="flex-1 h-px bg-gradient-to-l
+                            from-transparent to-gold">
+                </div>
+
+            </div>
+
+            <!-- Fiche technique -->
+
+            <div th:if="${sheet != null}" class="space-y-10">
+
+                <!-- Informations principales -->
+
+                <section>
+
+                    <div class="grid grid-cols-3 gap-3 md:gap-5">
+
+                        <div class="bg-steel border border-gold/40
+                                    p-4 md:p-6 text-center">
+
+                            <p class="font-title text-xs text-gold mb-3">
+                                Niveau
+                            </p>
+
+                            <p th:text="${sheet.level}" class="text-3xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/40
+                                    p-4 md:p-6 text-center">
+
+                            <p class="font-title text-xs text-gold mb-3">
+                                Points de vie
+                            </p>
+
+                            <p th:text="|${sheet.hits_current} / ${sheet.hits_max}|" class="text-2xl md:text-3xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/40
+                                    p-4 md:p-6 text-center">
+
+                            <p class="font-title text-xs text-gold mb-3">
+                                Endurance
+                            </p>
+
+                            <p th:text="${sheet.endurance}" class="text-3xl">
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Barre de vie -->
+
+                    <div class="h-3 mt-4 bg-steel
+                                border border-gold/30 overflow-hidden">
+
+                        <div class="h-full bg-blood-light" th:style="|width: ${sheet.hits_max > 0
+                                ? T(java.lang.Math).max(0.0,
+                                    T(java.lang.Math).min(100.0,
+                                        sheet.hits_current * 100.0 / sheet.hits_max))
+                                : 0}%;|">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Description -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+
+                        Histoire du personnage
+
+                    </h2>
+
+                    <p th:text="${#strings.isEmpty(characterGame.description)
+                                 ? 'Aucune description renseignée.'
+                                 : characterGame.description}" class="text-lg text-muted whitespace-pre-wrap
+                              wrap-anywhere leading-relaxed">
+                    </p>
+
+                </section>
+
+                <!-- Statistiques -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+
+                        Statistiques
+
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3
+                                lg:grid-cols-5 gap-3">
+
+                        <div th:each="stat, status : ${stats}" class="bg-steel border border-gold/30
+                                    p-4 text-center">
+
+                            <p th:switch="${stat.name()}" class="font-title text-xs text-gold mb-3">
+
+                                <span th:case="'AGILITY'">Agilité</span>
+                                <span th:case="'CONSTITUTION'">Constitution</span>
+                                <span th:case="'EMPATHY'">Empathie</span>
+                                <span th:case="'INTUITION'">Intuition</span>
+                                <span th:case="'MEMORY'">Mémoire</span>
+                                <span th:case="'PRESENCE'">Présence</span>
+                                <span th:case="'QUICKNESS'">Vivacité</span>
+                                <span th:case="'REASONING'">Raisonnement</span>
+                                <span th:case="'SELF_DISCIPLINE'">Maîtrise de soi</span>
+                                <span th:case="'STRENGTH'">Force</span>
+                                <span th:case="*" th:text="${stat}"></span>
+
+                            </p>
+
+                            <!-- Valeur de base -->
+
+                            <p th:text="${sheet.base_stats[status.index]}" class="text-3xl mb-2">
+                            </p>
+
+                            <!-- Bonus calculé -->
+
+                            <p class="text-muted text-sm">
+
+                                Bonus :
+
+                                <span th:text="${sheet.getStat(stat) > 0
+                                                ? '+' + sheet.getStat(stat)
+                                                : sheet.getStat(stat)}" class="text-gold">
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Résistances -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+
+                        Résistances
+
+                    </h2>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3
+                                lg:grid-cols-5 gap-3">
+
+                        <div th:each="res, status : ${resistances}" class="bg-steel border border-gold/30
+                                    p-4 text-center">
+
+                            <p th:switch="${res.name()}" class="font-title text-xs text-gold mb-3">
+
+                                <span th:case="'PHYSICAL'">Physique</span>
+                                <span th:case="'FEAR'">Peur</span>
+                                <span th:case="'CHANNELING'">Canalisation</span>
+                                <span th:case="'ESSENCE'">Essence</span>
+                                <span th:case="'MENTALISM'">Mentalisme</span>
+                                <span th:case="*" th:text="${res}"></span>
+
+                            </p>
+
+                            <!-- Résistance calculée -->
+
+                            <p th:text="${sheet.getRes(res)}" class="text-3xl mb-2">
+                            </p>
+
+                            <p class="text-muted text-sm">
+
+                                Base :
+
+                                <span th:text="${sheet.base_res[status.index]}">
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Compétences entraînées -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+
+                        Compétences entraînées
+
+                    </h2>
+
+                    <p th:if="${#maps.isEmpty(sheet.training)}" class="text-muted">
+
+                        Aucune compétence entraînée.
+
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+                        <th:block th:each="entry : ${sheet.training}">
+
+                            <div class="bg-steel border border-gold/30
+                                        p-4 flex items-center gap-4">
+
+                                <div class="flex-1 min-w-0">
+
+                                    <p th:switch="${entry.key}" class="text-lg">
+
+                                        <span th:case="'Perception'">Perception</span>
+                                        <span th:case="'Tracking'">Pistage</span>
+                                        <span th:case="'Body_Development'">Développement corporel</span>
+                                        <span th:case="'Fortitude'">Robustesse</span>
+                                        <span th:case="'Shield'">Maniement du bouclier</span>
+                                        <span th:case="'Unarmed'">Combat à mains nues</span>
+                                        <span th:case="'Navigation'">Navigation</span>
+                                        <span th:case="'Herbalism'">Herboristerie</span>
+                                        <span th:case="'Medicine'">Médecine</span>
+                                        <span th:case="'Poison_Mastery'">Maîtrise des poisons</span>
+                                        <span th:case="'Climbing'">Escalade</span>
+                                        <span th:case="'Running'">Course</span>
+                                        <span th:case="'Swimming'">Natation</span>
+                                        <span th:case="'Stalking'">Discrétion</span>
+                                        <span th:case="'Trickery'">Ruse</span>
+                                        <span th:case="*" th:text="${entry.key}"></span>
+
+                                    </p>
+
+                                    <p class="text-muted text-sm">
+
+                                        Rang
+
+                                        <span th:text="${entry.value}"></span>
+
+                                    </p>
+
+                                </div>
+
+                                <div class="bg-obsidian border border-gold/30
+                                            min-w-14 px-3 py-2 text-center">
+
+                                    <p th:text="${sheet.getBonus(entry.key) > 0
+                                                 ? '+' + sheet.getBonus(entry.key)
+                                                 : sheet.getBonus(entry.key)}" class="text-2xl text-gold">
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </th:block>
+
+                    </div>
+
+                    <!-- Compétences non entraînées -->
+
+                    <details class="mt-5 border border-gold/30
+                                    bg-steel/40 p-5">
+
+                        <summary class="font-title text-sm
+                                        text-gold cursor-pointer">
+
+                            Compétences non entraînées
+
+                        </summary>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2
+                                    gap-3 mt-5">
+
+                            <th:block th:each="skill : ${skills}">
+
+                                <div th:unless="${#maps.containsKey(sheet.training, skill)}" class="bg-obsidian border border-gold/20
+                                            p-3 flex items-center justify-between gap-3">
+
+                                    <span th:switch="${skill}">
+
+                                        <span th:case="'Perception'">Perception</span>
+                                        <span th:case="'Tracking'">Pistage</span>
+                                        <span th:case="'Body_Development'">Développement corporel</span>
+                                        <span th:case="'Fortitude'">Robustesse</span>
+                                        <span th:case="'Shield'">Maniement du bouclier</span>
+                                        <span th:case="'Unarmed'">Combat à mains nues</span>
+                                        <span th:case="'Navigation'">Navigation</span>
+                                        <span th:case="'Herbalism'">Herboristerie</span>
+                                        <span th:case="'Medicine'">Médecine</span>
+                                        <span th:case="'Poison_Mastery'">Maîtrise des poisons</span>
+                                        <span th:case="'Climbing'">Escalade</span>
+                                        <span th:case="'Running'">Course</span>
+                                        <span th:case="'Swimming'">Natation</span>
+                                        <span th:case="'Stalking'">Discrétion</span>
+                                        <span th:case="'Trickery'">Ruse</span>
+                                        <span th:case="*" th:text="${skill}"></span>
+
+                                    </span>
+
+                                    <span th:text="${sheet.getBonus(skill)}" class="text-gold text-xl">
+                                    </span>
+
+                                </div>
+
+                            </th:block>
+
+                        </div>
+
+                    </details>
+
+                </section>
+
+                <!-- Caractéristiques secondaires -->
+
+                <section>
+
+                    <h2 class="font-title text-xl text-gold
+                               border-b border-gold/30 pb-3 mb-5">
+
+                        Caractéristiques complémentaires
+
+                    </h2>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <p class="text-gold mb-2">PV de base</p>
+
+                            <p th:text="${sheet.base_hits}" class="text-2xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <p class="text-gold mb-2">Récupération</p>
+
+                            <p th:text="${sheet.recovery}" class="text-2xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <p class="text-gold mb-2">Catégorie de taille</p>
+
+                            <p th:text="${sheet.size}" class="text-2xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <p class="text-gold mb-2">Foulée</p>
+
+                            <p th:text="|${sheet.stride} pieds|" class="text-2xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <p class="text-gold mb-2">Taille</p>
+
+                            <p th:text="|${sheet.height} pouces|" class="text-2xl">
+                            </p>
+
+                        </div>
+
+                        <div class="bg-steel border border-gold/30 p-4">
+
+                            <p class="text-gold mb-2">Poids</p>
+
+                            <p th:text="|${sheet.weight} livres|" class="text-2xl">
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- Fiche absente -->
+
+            <p th:if="${sheet == null}" class="text-muted text-center p-6">
+
+                Aucune fiche disponible pour ce personnage.
+
+            </p>
+
+            <!-- Notes -->
+
+            <section th:if="${characterGame.notes != null
+                             and !#strings.isEmpty(characterGame.notes)}" class="mt-10">
+
+                <h2 class="font-title text-xl text-gold
+                           border-b border-gold/30 pb-3 mb-5">
+
+                    Notes
+
+                </h2>
+
+                <div th:text="${characterGame.notes}" class="bg-steel border border-gold/30 p-5
+                            text-muted text-lg whitespace-pre-wrap
+                            wrap-anywhere">
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+
+</html>

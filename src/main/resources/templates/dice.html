@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head"></head>
+
+<body class="min-h-screen flex flex-col bg-obsidian text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 py-12">
+
+        <a th:href="@{/campaigns/{id}(id=${campaign.id})}" class="text-muted hover:text-gold transition">
+            ← Retour à la campagne
+        </a>
+
+        <p th:text="${campaign.name}" class="font-title text-gold tracking-widest mt-8 mb-4"></p>
+
+        <h1 class="font-title text-4xl font-bold mb-8">Lancer les dés</h1>
+
+        <div class="grid md:grid-cols-2 gap-8">
+
+            <!-- Free roll -->
+            <section class="bg-steel border border-gold/40 p-6">
+                <h2 class="font-title text-xl text-gold mb-6">Lancer libre</h2>
+                <form th:action="@{/campaigns/{id}/dice(id=${campaign.id})}" method="get" class="space-y-5">
+                    <div>
+                        <label for="count" class="block font-title text-sm text-gold mb-2">Nombre de dés</label>
+                        <input type="number" id="count" name="count" th:value="${count}" min="1" max="100" required class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label for="faces" class="block font-title text-sm text-gold mb-2">Nombre de faces</label>
+                        <input type="number" id="faces" name="faces" th:value="${faces}" min="2" max="1000" required class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold">
+                    </div>
+                    <button type="submit" name="action" value="roll" class="w-full bg-blood border border-gold/60 px-5 py-3 font-title text-sm cursor-pointer hover:bg-blood-light transition">Lancer</button>
+                </form>
+                <div th:if="${roll != null}" class="bg-obsidian border border-gold/30 p-4 mt-6 text-center">
+                    <p th:text="${#strings.listJoin(roll.rolls, ' + ')}" class="text-muted"></p>
+                    <p th:text="|Total : ${roll.total}|" class="font-title text-2xl"></p>
+                </div>
+            </section>
+
+            <!-- Character check -->
+            <section class="bg-steel border border-gold/40 p-6">
+                <h2 class="font-title text-xl text-gold mb-6">Test d'un personnage</h2>
+                <p th:if="${#lists.isEmpty(characterGames)}" class="text-muted">Aucun personnage dans cette campagne.</p>
+                <form th:unless="${#lists.isEmpty(characterGames)}"
+                    th:action="@{/campaigns/{id}/dice(id=${campaign.id})}" method="get" class="space-y-5">
+                    <div>
+                        <label for="characterGameId" class="block font-title text-sm text-gold mb-2">Personnage</label>
+                        <select id="characterGameId" name="characterGameId" class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold">
+                            <option th:each="character : ${characterGames}" th:value="${character.id}"
+                                th:text="${character.name}" th:selected="${character.id == characterGameId}"></option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ability" class="block font-title text-sm text-gold mb-2">Type de jet</label>
+                        <select id="ability" name="ability" class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold">
+                            <optgroup label="Compétences">
+                                <option th:each="skill : ${skills}" th:value="${skill}" th:text="${skill}"
+                                    th:selected="${skill == ability}"></option>
+                            </optgroup>
+                            <optgroup label="Résistances">
+                                <option th:each="res : ${resistances}" th:value="${res.name()}" th:text="${res}"
+                                    th:selected="${res.name() == ability}"></option>
+                            </optgroup>
+                            <optgroup label="Autres">
+                                <option value="ENDURANCE" th:selected="${ability == 'ENDURANCE'}">Endurance</option>
+                                <option value="INITIATIVE" th:selected="${ability == 'INITIATIVE'}">Initiative</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="difficulty" class="block font-title text-sm text-gold mb-2">Difficulté</label>
+                        <input type="number" id="difficulty" name="difficulty" th:value="${difficulty}" required class="w-full bg-steel border border-gold/40 px-4 py-3 text-lg text-parchment outline-none focus:border-gold">
+                    </div>
+                    <button type="submit" name="action" value="check" class="w-full bg-blood border border-gold/60 px-5 py-3 font-title text-sm cursor-pointer hover:bg-blood-light transition">Tester</button>
+                </form>
+                <div th:if="${check != null}" class="bg-obsidian border border-gold/30 p-4 mt-6 text-center">
+                    <p th:text="|${check.characterGame} — ${check.ability}|" class="text-muted"></p>
+                    <p th:text="|${check.total} / ${check.difficulty}|" class="font-title text-2xl"></p>
+                    <p th:text="${check.success ? 'Réussite' : 'Échec'}"
+                        th:classappend="${check.success ? 'text-green-400' : 'text-red-400'}" class="font-title"></p>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+
+</html>

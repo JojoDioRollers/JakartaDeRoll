@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head">
+    <title>Accueil</title>
+</head>
+
+<body class="min-h-screen flex flex-col bg-obsidian
+             text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="flex-1">
+
+        <!-- Hero section -->
+        <section class="relative min-h-[650px] flex items-center
+                        justify-center overflow-hidden">
+
+            <!-- Background -->
+            <img th:src="@{/images/backgrounds/hero.webp}" alt="" class="absolute inset-0 w-full h-full object-cover">
+
+            <!-- Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-b
+                        from-obsidian/30 via-obsidian/60 to-obsidian">
+            </div>
+
+            <!-- Hero content -->
+            <div class="relative z-10 max-w-5xl mx-auto
+                        px-6 py-24 text-center">
+
+                <p class="font-title text-gold tracking-[0.3em]
+                          text-sm mb-6">
+
+                    ✦ Que l'aventure commence ✦
+
+                </p>
+
+                <h1 class="font-title text-4xl md:text-6xl
+                           lg:text-7xl font-bold leading-tight mb-6">
+
+                    Écrivez votre<br>
+                    <span class="text-gold">propre légende</span>
+
+                </h1>
+
+                <p class="text-xl md:text-2xl text-parchment/80
+                          max-w-2xl mx-auto mb-10">
+
+                    Avec JakartaDeRoll, organisez vos sessions de JDR dans un endroit centralisé.
+
+                </p>
+
+                <!-- Utilisateur non connecté -->
+                <div th:if="${session.playerId == null}" class="flex flex-wrap justify-center gap-5">
+
+                    <a th:href="@{/register}" class="font-title bg-blood border border-gold
+                              px-8 py-4 hover:bg-blood-light
+                              transition duration-300">
+
+                        Commencer l'aventure
+
+                    </a>
+
+                    <a th:href="@{/login}" class="font-title bg-obsidian/70 border
+                              border-gold/60 px-8 py-4
+                              hover:bg-steel transition duration-300">
+
+                        Se connecter
+
+                    </a>
+
+                </div>
+
+                <!-- Utilisateur connecté -->
+                <div th:if="${session.playerId != null}">
+
+                    <a th:href="@{/dashboard}" class="inline-block font-title bg-blood
+                              border border-gold px-8 py-4
+                              hover:bg-blood-light transition">
+
+                        Reprendre l'aventure
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Séparateur ornemental -->
+        <div class="flex items-center justify-center gap-4
+                    max-w-xl mx-auto px-6">
+
+            <div class="h-px flex-1 bg-gradient-to-r
+                        from-transparent to-gold"></div>
+
+            <span class="text-gold text-2xl">✦</span>
+
+            <div class="h-px flex-1 bg-gradient-to-l
+                        from-transparent to-gold"></div>
+
+        </div>
+
+        <!-- Features section -->
+        <section class="max-w-7xl mx-auto px-6 py-20">
+
+            <div class="text-center mb-12">
+
+                <p class="font-title text-gold text-sm
+                          tracking-widest mb-3">
+
+                    Votre arsenal
+
+                </p>
+
+                <h2 class="font-title text-3xl md:text-4xl">
+
+                    Pour les sessions que vous méritez
+
+                </h2>
+
+                <p class="text-muted text-lg mt-4">
+
+                    Tous les outils nécessaires à vos aventures.
+
+                </p>
+
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2
+                        lg:grid-cols-4 gap-6">
+
+                <!-- Campagnes -->
+                <article class="group bg-steel border border-gold/40
+                                hover:border-gold transition
+                                overflow-hidden">
+
+                    <div class="h-48 overflow-hidden">
+
+                        <img th:src="@{/images/illustrations/campaigns.webp}" alt="Forteresse médiévale" class="w-full h-full object-cover
+                                    group-hover:scale-105
+                                    transition duration-500">
+
+                    </div>
+
+                    <div class="p-6 border-t border-gold/40">
+
+                        <h3 class="font-title text-xl text-gold mb-3">
+                            Campagnes
+                        </h3>
+
+                        <p class="text-muted text-lg">
+                            Façonnez vos royaumes et rassemblez
+                            vos compagnons autour d'une aventure.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- Personnages -->
+                <article class="group bg-steel border border-gold/40
+                                hover:border-gold transition
+                                overflow-hidden">
+
+                    <div class="h-48 overflow-hidden">
+
+                        <img th:src="@{/images/illustrations/characters.webp}" alt="Guerrier médiéval" class="w-full h-full object-cover
+                                    group-hover:scale-105
+                                    transition duration-500">
+
+                    </div>
+
+                    <div class="p-6 border-t border-gold/40">
+
+                        <h3 class="font-title text-xl text-gold mb-3">
+                            Personnages
+                        </h3>
+
+                        <p class="text-muted text-lg">
+                            Donnez vie à vos héros et développez
+                            leurs caractéristiques.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- Sessions -->
+                <article class="group bg-steel border border-gold/40
+                                hover:border-gold transition
+                                overflow-hidden">
+
+                    <div class="h-48 overflow-hidden">
+
+                        <img th:src="@{/images/illustrations/sessions.webp}" alt="Carte ancienne et parchemins" class="w-full h-full object-cover
+                                    group-hover:scale-105
+                                    transition duration-500">
+
+                    </div>
+
+                    <div class="p-6 border-t border-gold/40">
+
+                        <h3 class="font-title text-xl text-gold mb-3">
+                            Sessions
+                        </h3>
+
+                        <p class="text-muted text-lg">
+                            Organisez vos parties et conservez
+                            les récits de vos aventures.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- Dés -->
+                <article class="group bg-steel border border-gold/40
+                                hover:border-gold transition
+                                overflow-hidden">
+
+                    <div class="h-48 overflow-hidden">
+
+                        <img th:src="@{/images/illustrations/dice.webp}" alt="Dés de jeu de rôle" class="w-full h-full object-cover
+                                    group-hover:scale-105
+                                    transition duration-500">
+
+                    </div>
+
+                    <div class="p-6 border-t border-gold/40">
+
+                        <h3 class="font-title text-xl text-gold mb-3">
+                            Lancers de dés
+                        </h3>
+
+                        <p class="text-muted text-lg">
+                            Défiez le hasard et laissez les dés
+                            décider de votre destinée.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+
+</html>
