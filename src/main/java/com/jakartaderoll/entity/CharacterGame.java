@@ -1,4 +1,4 @@
-package com.example.demo.models;
+package com.jakartaderoll.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

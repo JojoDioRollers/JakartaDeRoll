@@ -1,4 +1,4 @@
-package com.example.demo.models;
+package com.jakartaderoll.entity;
 
 import java.sql.Date;
 import java.util.List;

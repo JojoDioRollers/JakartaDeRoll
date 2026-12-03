@@ -1,4 +1,4 @@
-package com.example.demo.models;
+package com.jakartaderoll.entity;
 
 import java.util.ArrayList;
 import java.util.List;

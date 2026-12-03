@@ -1,4 +1,4 @@
-package com.example.demo.models;
+package com.jakartaderoll.entity;
 
 public interface Roll {
     public int roll();

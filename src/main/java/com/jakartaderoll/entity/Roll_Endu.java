@@ -1,5 +1,4 @@
-package com.example.demo.models;
-
+package com.jakartaderoll.entity;
 
 public class Roll_Endu implements Roll {
     private int bonus;

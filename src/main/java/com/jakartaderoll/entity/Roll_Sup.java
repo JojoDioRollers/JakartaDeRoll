@@ -1,4 +1,4 @@
-package com.example.demo.models;
+package com.jakartaderoll.entity;
 
 public class Roll_Sup implements Roll {
     public int roll(){
