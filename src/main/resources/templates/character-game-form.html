@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head th:replace="fragments/head :: head"></head>
+
+<body class="min-h-screen flex flex-col bg-obsidian text-parchment font-body">
+
+    <header th:replace="fragments/header :: header"></header>
+
+    <main class="relative flex-1 flex items-center justify-center px-6 py-16 overflow-hidden">
+
+        <!-- Background -->
+        <img th:src="@{/images/backgrounds/hero.webp}"
+             class="absolute inset-0 w-full h-full object-cover"
+             alt="">
+
+        <div class="absolute inset-0 bg-obsidian/85"></div>
+
+        <!-- Form container -->
+        <div class="relative z-10 w-full max-w-5xl bg-obsidian/95
+                    border border-gold/60 p-8 md:p-12 shadow-2xl">
+
+            <!-- Title -->
+            <div class="text-center mb-8">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     class="w-14 h-14 mx-auto mb-6 text-gold"
+                     aria-hidden="true">
+
+                    <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+                    <line x1="13" y1="19" x2="19" y2="13"/>
+                    <line x1="16" y1="16" x2="20" y2="20"/>
+                    <line x1="19" y1="21" x2="21" y2="19"/>
+                    <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/>
+                    <line x1="5" y1="14" x2="9" y2="18"/>
+                    <line x1="7" y1="17" x2="4" y2="20"/>
+                    <line x1="3" y1="19" x2="5" y2="21"/>
+                    <line x1="9.5" y1="14.5" x2="7" y2="17"/>
+
+                </svg>
+
+                <p class="font-title text-gold text-xs tracking-widest mb-4">
+                    ✦ Forgez votre héros ✦
+                </p>
+
+                <h1 th:text="${characterGame.id == null
+                            ? 'Créer un personnage'
+                            : 'Modifier le personnage'}"
+                    class="font-title text-3xl font-bold mb-3">
+                </h1>
+
+                <p th:text="${campaign.name}"
+                   class="text-muted text-lg">
+                </p>
+
+            </div>
+
+            <!-- Ornament -->
+            <div class="flex items-center gap-4 mb-8">
+
+                <div class="flex-1 h-px bg-gradient-to-r from-transparent to-gold"></div>
+
+                <span class="text-gold">✦</span>
+
+                <div class="flex-1 h-px bg-gradient-to-l from-transparent to-gold"></div>
+
+            </div>
+
+            <!-- Character form -->
+            <form th:object="${characterGame}"
+                  th:action="${characterGame.id == null}
+                  ? @{/campaigns/{id}/character-games(id=${campaign.id})}
+                  : @{/campaigns/{id}/character-games/{cid}/edit(id=${campaign.id},cid=${characterGame.id})}"
+                  method="post">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+                    <!-- Identity -->
+                    <section class="space-y-6">
+
+                        <h2 class="font-title text-xl text-gold
+                                   border-b border-gold/30 pb-3">
+                            Identité
+                        </h2>
+
+                        <!-- Name -->
+                        <div>
+
+                            <label for="name"
+                                   class="block font-title text-sm text-gold mb-2">
+                                Nom du personnage
+                            </label>
+
+                            <input type="text"
+                                   id="name"
+                                   th:field="*{name}"
+                                   required
+                                   placeholder="Nom de votre héros"
+                                   class="w-full bg-steel border border-gold/40
+                                          px-4 py-3 text-lg outline-none
+                                          focus:border-gold">
+
+                        </div>
+
+                        <!-- Owner selection: creation by GM -->
+                        <div th:if="${characterGame.id == null
+                                     and campaign.gameMaster.id == session.playerId}">
+
+                            <label for="ownerId"
+                                   class="block font-title text-sm text-gold mb-2">
+                                Joueur associé
+                            </label>
+
+                            <select id="ownerId"
+                                    name="ownerId"
+                                    class="w-full bg-steel border border-gold/40
+                                           px-4 py-3 text-lg text-parchment
+                                           outline-none focus:border-gold
+                                           cursor-pointer">
+
+                                <option th:value="${campaign.gameMaster.id}">
+                                    Maître du jeu — PNJ
+                                </option>
+
+                                <option th:each="player : ${campaign.players}"
+                                        th:value="${player.id}"
+                                        th:text="${player.username}">
+                                </option>
+
+                            </select>
+
+                            <p class="text-muted text-sm mt-2">
+                                Sélectionnez le joueur qui incarnera ce personnage.
+                            </p>
+
+                        </div>
+
+                        <!-- Current owner: editing -->
+                        <div th:if="${characterGame.id != null}">
+
+                            <label class="block font-title text-sm text-gold mb-2">
+                                Joueur associé
+                            </label>
+
+                            <div class="bg-steel border border-gold/30 px-4 py-3">
+
+                                <span th:text="${characterGame.owner.username}"></span>
+
+                                <span th:if="${characterGame.npc}"
+                                      class="text-gold text-sm ml-2">
+                                    — PNJ
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Owner: player creating their own character -->
+                        <div th:if="${characterGame.id == null
+                                     and campaign.gameMaster.id != session.playerId}">
+
+                            <label class="block font-title text-sm text-gold mb-2">
+                                Joueur associé
+                            </label>
+
+                            <div th:text="${session.username}"
+                                 class="bg-steel border border-gold/30 px-4 py-3">
+                            </div>
+
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+
+                            <label for="description"
+                                   class="block font-title text-sm text-gold mb-2">
+                                Description
+                            </label>
+
+                            <textarea id="description"
+                                      th:field="*{description}"
+                                      rows="5"
+                                      placeholder="Son histoire, son apparence..."
+                                      class="w-full bg-steel border border-gold/40
+                                             px-4 py-3 text-lg outline-none
+                                             focus:border-gold resize-y"></textarea>
+
+                        </div>
+
+                        <!-- Notes -->
+                        <div>
+
+                            <label for="notes"
+                                   class="block font-title text-sm text-gold mb-2">
+                                Notes
+                            </label>
+
+                            <textarea id="notes"
+                                      th:field="*{notes}"
+                                      rows="4"
+                                      maxlength="2000"
+                                      placeholder="Informations complémentaires..."
+                                      class="w-full bg-steel border border-gold/40
+                                             px-4 py-3 text-lg outline-none
+                                             focus:border-gold resize-y"></textarea>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Character sheet -->
+                    <section>
+
+                        <h2 class="font-title text-xl text-gold
+                                   border-b border-gold/30 pb-3 mb-6">
+                            Caractéristiques
+                        </h2>
+
+                        <div class="grid grid-cols-2 gap-4">
+
+                            <!-- Level -->
+                            <div class="bg-steel border border-gold/40 p-4">
+
+                                <label for="level"
+                                       class="block text-center font-title
+                                              text-sm text-gold mb-3">
+                                    Niveau
+                                </label>
+
+                                <input type="number"
+                                       id="level"
+                                       th:field="*{sheet.level}"
+                                       min="1"
+                                       required
+                                       class="w-full bg-obsidian border
+                                              border-gold/30 px-3 py-3
+                                              text-center text-2xl outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                            <!-- HP -->
+                            <div class="bg-steel border border-gold/40 p-4">
+
+                                <label for="hp"
+                                       class="block text-center font-title
+                                              text-sm text-gold mb-3">
+                                    Points de vie
+                                </label>
+
+                                <input type="number"
+                                       id="hp"
+                                       th:field="*{sheet.hp}"
+                                       min="0"
+                                       required
+                                       class="w-full bg-obsidian border
+                                              border-gold/30 px-3 py-3
+                                              text-center text-2xl outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                            <!-- Strength -->
+                            <div class="bg-steel border border-gold/40 p-4">
+
+                                <label for="strength"
+                                       class="block text-center font-title
+                                              text-sm text-gold mb-3">
+                                    Force
+                                </label>
+
+                                <input type="number"
+                                       id="strength"
+                                       th:field="*{sheet.strength}"
+                                       required
+                                       class="w-full bg-obsidian border
+                                              border-gold/30 px-3 py-3
+                                              text-center text-2xl outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                            <!-- Dexterity -->
+                            <div class="bg-steel border border-gold/40 p-4">
+
+                                <label for="dexterity"
+                                       class="block text-center font-title
+                                              text-sm text-gold mb-3">
+                                    Dextérité
+                                </label>
+
+                                <input type="number"
+                                       id="dexterity"
+                                       th:field="*{sheet.dexterity}"
+                                       required
+                                       class="w-full bg-obsidian border
+                                              border-gold/30 px-3 py-3
+                                              text-center text-2xl outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                            <!-- Intelligence -->
+                            <div class="bg-steel border border-gold/40 p-4">
+
+                                <label for="intelligence"
+                                       class="block text-center font-title
+                                              text-sm text-gold mb-3">
+                                    Intelligence
+                                </label>
+
+                                <input type="number"
+                                       id="intelligence"
+                                       th:field="*{sheet.intelligence}"
+                                       required
+                                       class="w-full bg-obsidian border
+                                              border-gold/30 px-3 py-3
+                                              text-center text-2xl outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                            <!-- Charisma -->
+                            <div class="bg-steel border border-gold/40 p-4">
+
+                                <label for="charisma"
+                                       class="block text-center font-title
+                                              text-sm text-gold mb-3">
+                                    Charisme
+                                </label>
+
+                                <input type="number"
+                                       id="charisma"
+                                       th:field="*{sheet.charisma}"
+                                       required
+                                       class="w-full bg-obsidian border
+                                              border-gold/30 px-3 py-3
+                                              text-center text-2xl outline-none
+                                              focus:border-gold">
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-10 pt-6 border-t border-gold/30">
+
+                    <button type="submit"
+                            th:text="${characterGame.id == null
+                            ? 'Créer le personnage'
+                            : 'Enregistrer les modifications'}"
+                            class="w-full font-title font-semibold bg-blood
+                                   border border-gold px-6 py-4 cursor-pointer
+                                   hover:bg-blood-light transition">
+                    </button>
+
+                    <a th:href="@{/campaigns/{id}(id=${campaign.id})}"
+                       class="block text-center text-muted hover:text-gold
+                              transition mt-5">
+                        ← Retour à la campagne
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="fragments/footer :: footer"></footer>
+
+</body>
+</html>

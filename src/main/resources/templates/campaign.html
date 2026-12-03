@@ -186,8 +186,7 @@
 
 
                                 <!-- Character owner actions -->
-                                <div th:if="${isGameMaster}"
-                                    class="flex flex-wrap items-center gap-4 mt-auto">
+                                <div th:if="${isGameMaster}" class="flex flex-wrap items-center gap-4 mt-auto">
 
                                     <a th:href="@{/campaigns/{id}/character-games/{cid}/edit(id=${campaign.id},cid=${character.id})}"
                                         class="text-gold hover:text-parchment transition">
@@ -336,6 +335,11 @@
                                         </button>
 
                                     </form>
+
+                                    <a th:href="@{/campaigns/{id}/sessions/{sid}(id=${campaign.id},sid=${gameSession.id})}"
+                                        class="block text-center bg-blood border border-gold/60 px-5 py-3 font-title hover:bg-blood-light transition">
+                                        Accéder à la session →
+                                    </a>
 
                                 </div>
 

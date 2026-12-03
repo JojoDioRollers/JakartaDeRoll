@@ -13,3 +13,15 @@ update campaigns set description=?,game_master_id=?,name=? where id=? [22001-232
 2026-12-02 19:37:01.747810+01:00 jdbc[5]: exception
 org.h2.jdbc.JdbcSQLDataException: Value too long for column "DESCRIPTION CHARACTER VARYING(2000)": "U&'\\000d\\000a<!DOCTYPE html>\\000d\\000a<html lang=""fr"">\\000d\\000a\\000d\\000a<head ... (3694)"; SQL statement:
 update campaigns set description=?,game_master_id=?,name=? where id=? [22001-232]
+2026-12-03 08:11:12.222296+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Value too long for column "DESCRIPTION CHARACTER VARYING(255)": "'test test test test test test test test test test test test test test test test... (750)"; SQL statement:
+update sessions set campaign_id=?,date=?,description=? where id=? [22001-232]
+2026-12-03 08:11:17.905964+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Value too long for column "DESCRIPTION CHARACTER VARYING(255)": "'test test test test test test test test test test test test test test test test... (360)"; SQL statement:
+update sessions set campaign_id=?,date=?,description=? where id=? [22001-232]
+2026-12-03 08:11:25.582814+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Value too long for column "DESCRIPTION CHARACTER VARYING(255)": "'test test test test test test test test test test test test test test test test... (360)"; SQL statement:
+update sessions set campaign_id=?,date=?,description=? where id=? [22001-232]
+2026-12-03 08:11:39.841205+01:00 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Value too long for column "DESCRIPTION CHARACTER VARYING(255)": "'test test test test test test test test test test test test test test test test... (269)"; SQL statement:
+update sessions set campaign_id=?,date=?,description=? where id=? [22001-232]
