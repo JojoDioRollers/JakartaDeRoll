@@ -1,6 +1,5 @@
 package com.jakartaderoll.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -37,7 +36,7 @@ public class EventGameService {
     // R11 : historique = événements du plus récent au plus ancien.
     public List<EventGame> getHistory(Long campaignId, Long playerId) {
         campaignService.getForMember(campaignId, playerId);
-        return eventGameRepository.findByCampaignIdOrderByCreatedAtDesc(campaignId);
+        return eventGameRepository.findByCampaignIdOrderByIdDesc(campaignId);
     }
 
     // Recherche dans l'historique par nom d'événement. Texte vide = tout l'historique.
@@ -46,7 +45,7 @@ public class EventGameService {
             return getHistory(campaignId, playerId);
         }
         campaignService.getForMember(campaignId, playerId);
-        return eventGameRepository.findByCampaignIdAndNameContainingIgnoreCaseOrderByCreatedAtDesc(campaignId, text.trim());
+        return eventGameRepository.findByCampaignIdAndNameContainingIgnoreCaseOrderByIdDesc(campaignId, text.trim());
     }
 
     public EventGame findById(Long eventGameId, Long playerId) {
@@ -56,21 +55,21 @@ public class EventGameService {
     }
 
     @Transactional
-    public EventGame create(Long campaignId, Long playerId, EventGame data, Long sessionId) {
+    public EventGame create(Long campaignId, Long playerId, EventGame data, List<Long> sessionIds) {
         Campaign campaign = campaignService.getForGameMaster(campaignId, playerId);
-        Session session = findSessionOfCampaign(sessionId, campaign);
 
-        EventGame eventGame = new EventGame(data.getName(), data.getDescription(), campaign, session);
-        eventGame.setCreatedAt(LocalDateTime.now()); // R11
+        EventGame eventGame = new EventGame(data.getName(), campaign);
+        eventGame.setDescription(data.getDescription());
+        setSessions(eventGame, sessionIds);
         return eventGameRepository.save(eventGame);
     }
 
     @Transactional
-    public EventGame update(Long eventGameId, Long playerId, EventGame data, Long sessionId) {
+    public EventGame update(Long eventGameId, Long playerId, EventGame data, List<Long> sessionIds) {
         EventGame eventGame = getForGameMaster(eventGameId, playerId);
         eventGame.setName(data.getName());
         eventGame.setDescription(data.getDescription());
-        eventGame.setSession(findSessionOfCampaign(sessionId, eventGame.getCampaign()));
+        setSessions(eventGame, sessionIds);
         return eventGameRepository.save(eventGame);
     }
 
@@ -89,7 +88,7 @@ public class EventGameService {
         if (!characterGame.getCampaign().getId().equals(eventGame.getCampaign().getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        eventGame.addCharacterGame(characterGame);
+        eventGame.addChars(characterGame);
         eventGameRepository.save(eventGame);
     }
 
@@ -98,7 +97,7 @@ public class EventGameService {
         EventGame eventGame = getForGameMaster(eventGameId, playerId);
         CharacterGame characterGame = characterGameRepository.findById(characterGameId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        eventGame.removeCharacterGame(characterGame);
+        eventGame.getCharacters().remove(characterGame);
         eventGameRepository.save(eventGame);
     }
 
@@ -114,11 +113,18 @@ public class EventGameService {
         return eventGame;
     }
 
-    // R9 : la session doit appartenir à la même campagne. Renvoie null si aucune session n'est demandée.
-    private Session findSessionOfCampaign(Long sessionId, Campaign campaign) {
-        if (sessionId == null) {
-            return null;
+    // Remplace les sessions de l'événement (relation N-N). Liste vide ou absente = aucune session.
+    private void setSessions(EventGame eventGame, List<Long> sessionIds) {
+        eventGame.getSessions().clear();
+        if (sessionIds != null) {
+            for (Long sessionId : sessionIds) {
+                eventGame.addSession(findSessionOfCampaign(sessionId, eventGame.getCampaign()));
+            }
         }
+    }
+
+    // R9 : la session doit appartenir à la même campagne.
+    private Session findSessionOfCampaign(Long sessionId, Campaign campaign) {
         Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!session.getCampaign().getId().equals(campaign.getId())) {

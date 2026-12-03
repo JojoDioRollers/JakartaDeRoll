@@ -6,6 +6,6 @@ public class Roll_RR implements Roll {
         return (new Roll_OE().roll())+bonus;
     }
     public Roll_RR(CharacterGame character, Res res){
-        this.bonus = character.getCharacterSheet().getRes(res);
+        this.bonus = character.getSheet().getRes(res);
     }
 }

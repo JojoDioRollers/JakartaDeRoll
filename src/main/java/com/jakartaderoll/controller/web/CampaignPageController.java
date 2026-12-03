@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.jakartaderoll.entity.Campaign;
+import com.jakartaderoll.entity.Stat;
 import com.jakartaderoll.service.CampaignService;
 import com.jakartaderoll.service.CharacterGameService;
 import com.jakartaderoll.service.EventGameService;
@@ -42,12 +43,13 @@ public class CampaignPageController {
                            @SessionAttribute("playerId") Long playerId,
                            Model model) {
         Campaign campaign = campaignService.getForMember(id, playerId);
-        boolean isGameMaster = campaign.getGameMaster().getId().equals(playerId);
+        boolean isGameMaster = campaign.getGamemaster().getId().equals(playerId);
 
         model.addAttribute("campaign", campaign);
         model.addAttribute("isGameMaster", isGameMaster);
         model.addAttribute("currentPlayerId", playerId);
         model.addAttribute("characterGames", characterGameService.findByCampaign(id, playerId));
+        model.addAttribute("stats", Stat.values());
         model.addAttribute("sessions", sessionService.findByCampaign(id, playerId));
 
         if (isGameMaster && search != null && !search.isBlank()) {
@@ -86,7 +88,7 @@ public class CampaignPageController {
         return "redirect:/dashboard";
     }
 
-    // ---------- Associer / dissocier des joueurs (relation N-N campaign_players) ----------
+    // ---------- Associer / dissocier des joueurs (relation N-N campaign_player) ----------
 
     @PostMapping("/campaigns/{id}/players")
     public String addPlayer(@PathVariable Long id,
@@ -117,7 +119,7 @@ public class CampaignPageController {
                           Model model) {
         Campaign campaign = campaignService.getForMember(id, playerId);
         model.addAttribute("campaign", campaign);
-        model.addAttribute("isGameMaster", campaign.getGameMaster().getId().equals(playerId));
+        model.addAttribute("isGameMaster", campaign.getGamemaster().getId().equals(playerId));
         model.addAttribute("eventGames", eventGameService.search(id, playerId, search));
         model.addAttribute("characterGames", characterGameService.findByCampaign(id, playerId));
         model.addAttribute("search", search);

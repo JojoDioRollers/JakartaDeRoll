@@ -56,7 +56,7 @@ public class EventApiController {
             @PathVariable Long campaignId,
             @SessionAttribute("playerId") Long playerId,
             @RequestBody EventGame eventGameData,
-            @RequestParam(required = false) Long sessionId) {
+            @RequestParam(required = false) List<Long> sessionId) {
         return eventGameService.create(
                 campaignId, playerId, eventGameData, sessionId);
     }
@@ -66,7 +66,7 @@ public class EventApiController {
             @PathVariable Long id,
             @SessionAttribute("playerId") Long playerId,
             @RequestBody EventGame eventGameData,
-            @RequestParam(required = false) Long sessionId) {
+            @RequestParam(required = false) List<Long> sessionId) {
         return eventGameService.update(
                 id, playerId, eventGameData, sessionId);
     }

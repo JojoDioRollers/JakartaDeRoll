@@ -1,7 +1,7 @@
 package com.jakartaderoll.config;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.sql.Date;
+import java.util.List;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -56,15 +56,15 @@ public class DataInitializer implements CommandLineRunner {
         playerService.register("sorcero", "sorcero@example.com", "1234");
         playerService.register("lyra", "lyra@example.com", "1234");
         playerService.register("thorin", "thorin@example.com", "1234");
-        Player sorcero = playerRepository.findByUsername("sorcero").orElseThrow();
-        Player lyra = playerRepository.findByUsername("lyra").orElseThrow();
-        Player thorin = playerRepository.findByUsername("thorin").orElseThrow();
+        Player sorcero = playerRepository.findByName("sorcero").orElseThrow();
+        Player lyra = playerRepository.findByName("lyra").orElseThrow();
+        Player thorin = playerRepository.findByName("thorin").orElseThrow();
 
         // Campagne dirigée par sorcero
-        Campaign crypt = new Campaign("La Crypte d'Ébène",
+        Campaign crypt = new Campaign(sorcero, "La Crypte d'Ébène");
+        crypt.setDescription(
                 "Sous la forêt de Brumeval dort une crypte oubliée. Les villageois disent qu'une lumière "
-                        + "violette s'en échappe les nuits sans lune. Nos héros ont été engagés pour découvrir pourquoi.",
-                sorcero);
+                        + "violette s'en échappe les nuits sans lune. Nos héros ont été engagés pour découvrir pourquoi.");
         crypt.addPlayer(lyra);
         crypt.addPlayer(thorin);
         campaignRepository.save(crypt);
@@ -72,49 +72,58 @@ public class DataInitializer implements CommandLineRunner {
         // Personnages
         CharacterGame elwyn = createCharacterGame("Elwyn", "Elfe magicienne, curieuse et un peu trop sûre d'elle.",
                 "Connaît le sort Lumière dansante. Cherche un grimoire perdu.",
-                lyra, crypt, false, new CharacterSheet(3, 18, 8, 14, 17, 12));
+                lyra, crypt, 3, List.of(70, 50, 85, 80, 90, 75, 65, 92, 70, 40));
         CharacterGame brok = createCharacterGame("Brok", "Nain guerrier au bouclier cabossé.",
                 "Ne recule jamais. Déteste les araignées.",
-                thorin, crypt, false, new CharacterSheet(3, 32, 17, 10, 9, 8));
+                thorin, crypt, 3, List.of(60, 92, 45, 50, 50, 45, 60, 50, 80, 93));
         CharacterGame guardian = createCharacterGame("Le Gardien", "Spectre qui veille sur l'entrée de la crypte.",
                 "Ne laisse passer que ceux qui résolvent son énigme.",
-                sorcero, crypt, true, new CharacterSheet(5, 40, 14, 12, 13, 16));
+                sorcero, crypt, 5, List.of(60, 85, 70, 75, 80, 90, 60, 75, 90, 75));
 
         // Session avec lyra et thorin présents (le GM est présent d'office)
-        Session firstSession = new Session(LocalDate.of(2026, 12, 5), "Arrivée à la crypte", crypt);
+        Session firstSession = new Session();
+        firstSession.setDate(Date.valueOf("2026-12-05"));
+        firstSession.setDescription("Arrivée à la crypte");
+        firstSession.setCampaign(crypt);
         firstSession.addPlayer(lyra);
         firstSession.addPlayer(thorin);
         sessionRepository.save(firstSession);
 
         // Deux événements de cette session
-        EventGame doors = new EventGame("Les portes scellées",
+        EventGame doors = new EventGame("Les portes scellées", crypt);
+        doors.setDescription(
                 "Le groupe découvre l'entrée de la crypte, fermée par deux lourdes portes gravées. "
-                        + "Le Gardien apparaît et pose une énigme.",
-                crypt, firstSession);
-        doors.setCreatedAt(LocalDateTime.now().minusHours(1));
-        doors.addCharacterGame(elwyn);
-        doors.addCharacterGame(brok);
-        doors.addCharacterGame(guardian);
+                        + "Le Gardien apparaît et pose une énigme.");
+        doors.addSession(firstSession);
+        doors.addChars(elwyn);
+        doors.addChars(brok);
+        doors.addChars(guardian);
         eventGameRepository.save(doors);
 
-        EventGame riddle = new EventGame("L'énigme résolue",
-                "Elwyn trouve la réponse à l'énigme. Le Gardien s'efface et les portes s'ouvrent sur un escalier.",
-                crypt, firstSession);
-        riddle.setCreatedAt(LocalDateTime.now());
-        riddle.addCharacterGame(elwyn);
-        riddle.addCharacterGame(guardian);
+        EventGame riddle = new EventGame("L'énigme résolue", crypt);
+        riddle.setDescription(
+                "Elwyn trouve la réponse à l'énigme. Le Gardien s'efface et les portes s'ouvrent sur un escalier.");
+        riddle.addSession(firstSession);
+        riddle.addChars(elwyn);
+        riddle.addChars(guardian);
         eventGameRepository.save(riddle);
     }
 
     private CharacterGame createCharacterGame(String name, String description, String notes,
-                                      Player owner, Campaign campaign, boolean npc, CharacterSheet sheet) {
+                                      Player owner, Campaign campaign, int level, List<Integer> baseStats) {
         CharacterGame characterGame = new CharacterGame();
         characterGame.setName(name);
         characterGame.setDescription(description);
         characterGame.setNotes(notes);
-        characterGame.setOwner(owner);
+        characterGame.setPlayer(owner);
         characterGame.setCampaign(campaign);
-        characterGame.setNpc(npc);
+
+        // Fiche par défaut, avec le niveau et les caractéristiques du personnage (ordre de l'enum Stat)
+        CharacterSheet sheet = new CharacterSheet(characterGame);
+        sheet.setLevel(level);
+        sheet.setBaseStats(baseStats);
+        sheet.computeDerivedAttributes();
+        sheet.setHits_current(sheet.getHits_max());
         characterGame.setSheet(sheet);
         return characterGameRepository.save(characterGame);
     }

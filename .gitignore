@@ -5,3 +5,6 @@ backend/data/*.trace.db
 node_modules/
 .idea/
 *.iml
+Modif.md
+promptDiagram.md
+

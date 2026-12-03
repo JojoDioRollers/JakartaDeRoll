@@ -27,7 +27,7 @@
 
                 <h1 class="font-title text-4xl md:text-5xl font-bold mb-4">
                     Session du
-                    <span th:text="${#temporals.format(gameSession.date, 'dd/MM/yyyy')}"></span>
+                    <span th:text="${#dates.format(gameSession.date, 'dd/MM/yyyy')}"></span>
                 </h1>
 
                 <p th:text="${gameSession.description}" class="text-muted text-xl max-w-3xl whitespace-pre-wrap mb-8">
@@ -105,10 +105,6 @@
 
                         <article th:each="event : ${eventGames}" class="bg-steel border border-gold/40 p-6">
 
-                            <p th:text="${#temporals.format(event.createdAt, 'HH:mm')}"
-                                class="text-gold font-title text-sm mb-3">
-                            </p>
-
                             <h3 th:text="${event.name}" class="font-title text-2xl mb-3">
                             </h3>
 
@@ -116,7 +112,7 @@
                             </p>
 
                             <!-- Characters involved -->
-                            <div th:if="${!#lists.isEmpty(event.characterGames)}"
+                            <div th:if="${!#sets.isEmpty(event.characters)}"
                                 class="border-t border-gold/30 pt-4 mb-5">
 
                                 <h4 class="font-title text-gold text-sm mb-3">
@@ -125,7 +121,7 @@
 
                                 <div class="flex flex-wrap gap-2">
 
-                                    <span th:each="character : ${event.characterGames}" th:text="${character.name}"
+                                    <span th:each="character : ${event.characters}" th:text="${character.name}"
                                         class="bg-obsidian border border-gold/30 px-3 py-1">
                                     </span>
 
@@ -173,7 +169,7 @@
                         <!-- Game Master -->
                         <div class="bg-obsidian border border-gold/30 p-4 mb-4">
 
-                            <p th:text="${campaign.gameMaster.username}" class="font-title text-lg">
+                            <p th:text="${campaign.gamemaster.name}" class="font-title text-lg">
                             </p>
 
                             <p class="text-gold text-sm">
@@ -193,7 +189,7 @@
                                 th:with="present=${#lists.contains(gameSession.players.![id], member.id)}"
                                 class="bg-obsidian border border-gold/20 p-4">
 
-                                <p th:text="${member.username}" class="font-title mb-2">
+                                <p th:text="${member.name}" class="font-title mb-2">
                                 </p>
 
                                 <p th:if="${present}" class="text-green-400 text-sm">

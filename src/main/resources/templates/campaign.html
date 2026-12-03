@@ -117,7 +117,7 @@
 
                                     </svg>
 
-                                    <span th:text="${character.npc ? 'PNJ' : 'Joueur'}" class="font-title text-xs text-gold
+                                    <span th:text="${character.player.id == campaign.gamemaster.id ? 'PNJ' : 'Joueur'}" class="font-title text-xs text-gold
                                                  border border-gold/40 px-3 py-1">
                                     </span>
 
@@ -128,7 +128,7 @@
 
                                 <p class="text-muted text-lg mb-3">
                                     Incarné par
-                                    <span th:text="${character.owner.username}" class="text-gold font-semibold"></span>
+                                    <span th:text="${character.player.name}" class="text-gold font-semibold"></span>
                                 </p>
                                 <p th:text="${character.description}" class="text-muted mb-5 whitespace-pre-wrap">
                                 </p>
@@ -145,27 +145,12 @@
 
                                         <div class="bg-obsidian p-3 text-center">
                                             <p class="text-xs font-title text-gold">Points de vie</p>
-                                            <p th:text="${character.sheet.hp}" class="text-2xl"></p>
+                                            <p th:text="${character.sheet.hits_current + ' / ' + character.sheet.hits_max}" class="text-2xl"></p>
                                         </div>
 
-                                        <div class="bg-obsidian p-3 text-center">
-                                            <p class="text-xs font-title text-gold">Force</p>
-                                            <p th:text="${character.sheet.strength}" class="text-2xl"></p>
-                                        </div>
-
-                                        <div class="bg-obsidian p-3 text-center">
-                                            <p class="text-xs font-title text-gold">Dextérité</p>
-                                            <p th:text="${character.sheet.dexterity}" class="text-2xl"></p>
-                                        </div>
-
-                                        <div class="bg-obsidian p-3 text-center">
-                                            <p class="text-xs font-title text-gold">Intelligence</p>
-                                            <p th:text="${character.sheet.intelligence}" class="text-2xl"></p>
-                                        </div>
-
-                                        <div class="bg-obsidian p-3 text-center">
-                                            <p class="text-xs font-title text-gold">Charisme</p>
-                                            <p th:text="${character.sheet.charisma}" class="text-2xl"></p>
+                                        <div th:each="stat : ${stats}" class="bg-obsidian p-3 text-center">
+                                            <p th:text="${stat}" class="text-xs font-title text-gold"></p>
+                                            <p th:text="${character.sheet.base_stats[statStat.index]}" class="text-2xl"></p>
                                         </div>
 
                                     </div>
@@ -264,7 +249,7 @@
 
                                         <div class="flex justify-between gap-3">
 
-                                            <span th:text="${campaign.gameMaster.username}"></span>
+                                            <span th:text="${campaign.gamemaster.name}"></span>
 
                                             <span class="text-green-400">
                                                 Présent (MJ)
@@ -277,7 +262,7 @@
                                             class="flex flex-wrap items-center
                                                     justify-between gap-3">
 
-                                            <span th:text="${member.username}"></span>
+                                            <span th:text="${member.name}"></span>
 
                                             <div class="flex items-center gap-3">
 
@@ -368,7 +353,7 @@
                                 ♛ Maître du jeu
                             </p>
 
-                            <p th:text="${campaign.gameMaster.username}" class="text-xl">
+                            <p th:text="${campaign.gamemaster.name}" class="text-xl">
                             </p>
 
                         </div>
@@ -377,7 +362,7 @@
                         <div th:each="member : ${campaign.players}" class="flex items-center justify-between
                                     gap-3 py-3 border-b border-gold/20">
 
-                            <span th:text="${member.username}"></span>
+                            <span th:text="${member.name}"></span>
 
                             <form th:if="${isGameMaster}"
                                 th:action="@{/campaigns/{id}/players/{mid}/remove(id=${campaign.id},mid=${member.id})}"
@@ -391,7 +376,7 @@
 
                         </div>
 
-                        <p th:if="${#lists.isEmpty(campaign.players)}" class="text-muted text-sm py-4">
+                        <p th:if="${#sets.isEmpty(campaign.players)}" class="text-muted text-sm py-4">
                             Aucun joueur pour le moment.
                         </p>
 
@@ -427,11 +412,11 @@
                                 <div th:each="result : ${searchResults}" class="flex items-center justify-between
                                             gap-3 bg-obsidian p-3">
 
-                                    <span th:text="${result.username}"></span>
+                                    <span th:text="${result.name}"></span>
 
                                     <form th:action="@{/campaigns/{id}/players(id=${campaign.id})}" method="post">
 
-                                        <input type="hidden" name="username" th:value="${result.username}">
+                                        <input type="hidden" name="username" th:value="${result.name}">
 
                                         <button type="submit" class="text-gold cursor-pointer
                                                        hover:text-parchment">

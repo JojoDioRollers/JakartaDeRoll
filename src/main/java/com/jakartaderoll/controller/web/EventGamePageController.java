@@ -1,5 +1,6 @@
 package com.jakartaderoll.controller.web;
 
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -42,11 +43,11 @@ public class EventGamePageController {
         return "event-game-form";
     }
 
-    // Séquence 4 : sessionId vide = événement sans session (relation 1-N facultative)
+    // Séquence 4 : sessionId vide = événement sans session (relation N-N facultative)
     @PostMapping("/campaigns/{id}/event-games")
     public String create(@PathVariable Long id,
                          @ModelAttribute("eventGame") EventGame data,
-                         @RequestParam(required = false) Long sessionId,
+                         @RequestParam(required = false) List<Long> sessionId,
                          @SessionAttribute("playerId") Long playerId,
                          RedirectAttributes redirect) {
         eventGameService.create(id, playerId, data, sessionId);
@@ -70,7 +71,7 @@ public class EventGamePageController {
     public String edit(@PathVariable Long id,
                        @PathVariable Long eventGameId,
                        @ModelAttribute("eventGame") EventGame data,
-                       @RequestParam(required = false) Long sessionId,
+                       @RequestParam(required = false) List<Long> sessionId,
                        @SessionAttribute("playerId") Long playerId,
                        RedirectAttributes redirect) {
         eventGameService.update(eventGameId, playerId, data, sessionId);
@@ -88,7 +89,7 @@ public class EventGamePageController {
         return "redirect:/campaigns/" + id + "/history";
     }
 
-    // ---------- Associer / dissocier des personnages (relation N-N event_game_character_games, séquence 5) ----------
+    // ---------- Associer / dissocier des personnages (relation N-N event_character, séquence 5) ----------
 
     @PostMapping("/campaigns/{id}/event-games/{eventGameId}/character-games")
     public String addCharacterGame(@PathVariable Long id,

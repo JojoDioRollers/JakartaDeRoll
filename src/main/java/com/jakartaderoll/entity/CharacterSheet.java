@@ -1,5 +1,7 @@
 package com.jakartaderoll.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -12,26 +14,29 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PostLoad;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import lombok.AccessLevel;
 
-@Data 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity 
 public class CharacterSheet {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
-    @OneToOne(mappedBy = "characterSheet", cascade = CascadeType.ALL)
+    @JsonIgnore
+    @OneToOne(mappedBy = "sheet")
     private CharacterGame character;
 
     @Column
@@ -40,7 +45,7 @@ public class CharacterSheet {
     @ElementCollection
     @OrderColumn (name = "order_stats")
     @Setter(AccessLevel.NONE)
-    private List<Integer> base_stats;
+    private List<Integer> base_stats = new ArrayList<>();
 
     public void setBaseStats(List<Integer> baseStats) {
         this.base_stats.clear();
@@ -50,7 +55,7 @@ public class CharacterSheet {
     @ElementCollection
     @OrderColumn(name = "order_stats")
     @Setter(AccessLevel.NONE)
-    private List<Integer> base_res;
+    private List<Integer> base_res = new ArrayList<>();
 
     public void setBaseRes(List<Integer> baseRes) {
         this.base_res.clear();
@@ -86,7 +91,7 @@ public class CharacterSheet {
     @MapKeyColumn(name = "skill")   // Column for the key
     @Column(name = "ranks")         // Column for the value
     @Setter(AccessLevel.NONE)
-    private Map<String, Integer> training; // the string will be one of the skill's name ( which is also its key )
+    private Map<String, Integer> training = new HashMap<>(); // the string will be one of the skill's name ( which is also its key )
 
     public void setTraining(Map<String, Integer> training) {
         this.training.clear();
@@ -117,7 +122,7 @@ public class CharacterSheet {
     }
 
     public void heal(int amount){
-        this.hits_current = Math.max(this.hits_current + amount,this.hits_max);
+        this.hits_current = Math.min(this.hits_current + amount,this.hits_max);
     }
 
     public void take_hits(int amount){
@@ -145,6 +150,7 @@ public class CharacterSheet {
         this.training = new HashMap<>();
         setTraining(training);
         computeDerivedAttributes();
+        this.hits_current = this.hits_max;
     }
 
     public CharacterSheet(CharacterGame character){
@@ -164,35 +170,32 @@ public class CharacterSheet {
         this.training = new HashMap<>();
         setTraining(Map.of("Perception", 1, "Body_Development", 1, "Unarmed", 1, "Climbing", 1, "Running", 1));
         computeDerivedAttributes();
+        this.hits_current = this.hits_max;
     }
 
     private int statBonus(int base){
-        int bonus = switch(Integer.valueOf(base)){
-            case Integer b when b.compareTo(95) >= 0 -> b.intValue()-85;
-            case Integer b when b.compareTo(93) == 0 || b.compareTo(94) == 0 -> 9;
-            case Integer b when b.compareTo(84) >= 0 && b.compareTo(92) <= 0 -> 6+((b.intValue()-84)/3);
-            case Integer b when b.compareTo(54) >= 0 && b.compareTo(83) <= 0 -> 1+((b.intValue()-54)/6);
-            case Integer b when b.compareTo(48) >= 0 && b.compareTo(53) <= 0 -> 0;
-            default -> -statBonus(101-base);
-        };
-        return bonus;
+        if (base >= 95) return base-85;
+        if (base >= 93) return 9;
+        if (base >= 84) return 6+((base-84)/3);
+        if (base >= 54) return 1+((base-54)/6);
+        if (base >= 48) return 0;
+        return -statBonus(101-base);
     }
 
     private int skillBonus(int ranks){
         int bonus = 0;
         for(int i = 0; i<ranks; i++){
-            bonus += switch(Integer.valueOf(i)){
-                case Integer j when j.compareTo(10) < 0 -> 5;
-                case Integer j when j.compareTo(20) < 0 -> 3;
-                case Integer j when j.compareTo(30) < 0 -> 2;
-                default -> 1;
-            };
+            if (i < 10) bonus += 5;
+            else if (i < 20) bonus += 3;
+            else if (i < 30) bonus += 2;
+            else bonus += 1;
         }
 
         return bonus;
     }
 
     public void computeSkills(){
+        skills = new HashMap<>();
         for(String s : Skills.list.keySet()){
             int statbonus = 0;
             for(Stat st : Skills.list.get(s)){
@@ -222,17 +225,15 @@ public class CharacterSheet {
     }
 
     private double sizeFactor(){
-        double factor = switch(Integer.valueOf(size)){
-            case Integer s when s.equals(0) -> 1.0;
-            case Integer s when s.equals(1) -> 1.5;
-            case Integer s when s.equals(-1) -> 0.75;
-            case Integer s when s.equals(-2) -> 0.67;
-            case Integer s when s.equals(-3) -> 0.5;
-            case Integer s when s.equals(-4) -> 0.25;
-            case Integer s when s.compareTo(1) > 0 -> s;
-            default -> 0.0;
+        return switch(size){
+            case 0 -> 1.0;
+            case 1 -> 1.5;
+            case -1 -> 0.75;
+            case -2 -> 0.67;
+            case -3 -> 0.5;
+            case -4 -> 0.25;
+            default -> size > 1 ? size : 0.0;
         };
-        return factor;
     }
 
     public void computeMaxHits(){

@@ -58,7 +58,7 @@ public class AuthController {
             return "login";
         }
         session.setAttribute("playerId", player.getId());
-        session.setAttribute("username", player.getUsername());
+        session.setAttribute("username", player.getName());
         return "redirect:/dashboard";
     }
 

@@ -33,14 +33,18 @@ public class PlayerService {
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             return "Le mot de passe est trop long (72 caractères maximum).";
         }
-        if (playerRepository.existsByUsername(username)) {
+        if (playerRepository.existsByName(username)) {
             return "Ce pseudo est déjà pris.";
         }
         if (playerRepository.existsByEmail(email)) {
             return "Cet email est déjà utilisé.";
         }
 
-        playerRepository.save(new Player(username, email, passwordEncoder.encode(password)));
+        Player player = new Player();
+        player.setName(username);
+        player.setEmail(email);
+        player.setPassword(passwordEncoder.encode(password));
+        playerRepository.save(player);
         return null;
     }
 
@@ -49,7 +53,7 @@ public class PlayerService {
         if (username == null || password == null) {
             return null;
         }
-        Player player = playerRepository.findByUsername(username.trim()).orElse(null);
+        Player player = playerRepository.findByName(username.trim()).orElse(null);
         if (player == null || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             return null;
         }

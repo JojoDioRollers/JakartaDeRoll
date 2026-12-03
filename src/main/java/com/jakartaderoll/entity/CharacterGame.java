@@ -1,5 +1,8 @@
 package com.jakartaderoll.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,9 +11,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity 
 /**
  * Class for a Characyer
@@ -19,17 +26,18 @@ public class CharacterGame {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id; //< Character ID
+    private Long id; //< Character ID
 
     @Column(name="name")
     private String name; //< Character's name
 
-    @Column(name="description")
+    @Column(name="description", columnDefinition = "TEXT")
     private String description; //< Character's description
     
-    @Column(name="notes")
+    @Column(name="notes", columnDefinition = "TEXT")
     private String notes; //< Notes about this character
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name="campaign_id") 
     private Campaign campaign; //< The campaign the character is in
@@ -38,9 +46,9 @@ public class CharacterGame {
     @JoinColumn(name="player_id")
     private Player player; //< Player associated to the character (default=gamemaster)
 
-    @OneToOne 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name="character_sheet_id")
-    private CharacterSheet characterSheet; //< Character sheet
+    private CharacterSheet sheet; //< Character sheet
 
     /**
      * Constructor for the Character
@@ -49,7 +57,7 @@ public class CharacterGame {
      * @param notes notes about the character
      * @param campaign campaign the character is in
      */
-    public CharacterGame(String name, String description, String notes, Campaign campaign, CharacterSheet characterSheet) {
+    public CharacterGame(String name, String description, String notes, Campaign campaign, CharacterSheet sheet) {
 
         if (campaign == null) {
             throw new IllegalArgumentException("La campagne ne peut pas être null.");
@@ -59,7 +67,7 @@ public class CharacterGame {
         this.description = description;
         this.notes = notes;
         this.campaign = campaign;
-        this.characterSheet = characterSheet;
+        this.sheet = sheet;
 
         // Par défaut, le personnage est associé au MJ de la campagne
         setPlayer(campaign.getGamemaster());

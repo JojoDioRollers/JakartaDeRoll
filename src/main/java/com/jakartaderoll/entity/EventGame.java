@@ -1,9 +1,14 @@
 package com.jakartaderoll.entity;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,9 +19,14 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import lombok.Data;
+import jakarta.persistence.OrderBy;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity 
 /**
  * Class for ingame events
@@ -25,21 +35,22 @@ public class EventGame {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id; //< Event ID
+    private Long id; //< Event ID
 
     @Column(name = "name")
     private String name; //< Event name
 
-    @Column(name="description")
+    @Column(name="description", columnDefinition = "TEXT")
     private String description; //< Event Description
 
+    @JsonIgnore
     @ManyToOne  
     @JoinColumn(name="campaign_id")
     private Campaign campaign; //< Campaign associated to the event
 
-    @OneToMany
+    @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name="event_id")
-    private Set<EventGame> events; //< Potential subevents to this event
+    private Set<EventGame> events = new HashSet<>(); //< Potential subevents to this event
 
     @ManyToMany
     @JoinTable(
@@ -47,7 +58,8 @@ public class EventGame {
         joinColumns = @JoinColumn(name="event_id"),
         inverseJoinColumns = @JoinColumn(name="character_game_id")
     )
-    private Set<CharacterGame> characters; //< Characters involved with this event
+    @OrderBy("id")
+    private Set<CharacterGame> characters = new LinkedHashSet<>(); //< Characters involved with this event
 
     @ManyToMany
     @JoinTable(
@@ -55,7 +67,7 @@ public class EventGame {
         joinColumns = @JoinColumn(name="event_id"),
         inverseJoinColumns = @JoinColumn(name="session_id")
     )
-    private Set<Session> sessions; //< Sessions where this event appeared
+    private Set<Session> sessions = new HashSet<>(); //< Sessions where this event appeared
     
     /**
      * Constructor for Event
@@ -109,7 +121,7 @@ public class EventGame {
      * 
      * The event is created in the method then added to the set of subevents
      */
-    public void addEvent(String name) {
+    public void addEventGame(String name) {
         this.events.add(new EventGame(name, this.campaign));
     }
 

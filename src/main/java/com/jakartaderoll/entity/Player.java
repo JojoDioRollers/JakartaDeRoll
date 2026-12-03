@@ -1,6 +1,9 @@
 package com.jakartaderoll.entity;
 
+import java.util.HashSet;
 import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,9 +12,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity 
 /**
  * Class for a human player
@@ -20,19 +27,29 @@ public class Player {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id; //< Player ID
+    private Long id; //< Player ID
 
-    @Column(name="name")
+    @Column(name="name", nullable = false, unique = true)
     private String name; //< Player name
     
-    @ManyToMany(mappedBy = "players")
-    private Campaign campaign; //< The campaign the player is playing in
+    @Column(nullable = false, unique = true)
+    private String email; //< Player email (login)
 
-    @ManyToMany(mappedBy = "players")
-    private Set<Session> sessions; //< All the sessions the player was in
+    @JsonIgnore
+    @Column(nullable = false)
+    private String password; //< BCrypt hash, never sent in the JSON
 
+    @JsonIgnore
+    @ManyToMany(mappedBy = "players")
+    private Set<Campaign> campaigns = new HashSet<>(); //< The campaigns the player is playing in
+
+    @JsonIgnore
+    @ManyToMany(mappedBy = "players")
+    private Set<Session> sessions = new HashSet<>(); //< All the sessions the player was in
+
+    @JsonIgnore
     @OneToMany(mappedBy = "player")
-    private Set<CharacterGame> characters;
+    private Set<CharacterGame> characters = new HashSet<>();
 
     /**
      * Constructor for Player
@@ -46,7 +63,7 @@ public class Player {
         }
 
         this.name = name;
-        this.campaign = campaign;
+        this.campaigns.add(campaign);
     }
 
     @Override

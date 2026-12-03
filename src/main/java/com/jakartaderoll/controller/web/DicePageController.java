@@ -1,5 +1,7 @@
 package com.jakartaderoll.controller.web;
 
+import java.util.TreeSet;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.jakartaderoll.entity.CharacterGame;
+import com.jakartaderoll.entity.Res;
+import com.jakartaderoll.entity.Skills;
 import com.jakartaderoll.service.CampaignService;
 import com.jakartaderoll.service.CharacterGameService;
 import com.jakartaderoll.service.DiceService;
@@ -33,13 +37,16 @@ public class DicePageController {
                        @RequestParam(defaultValue = "1") int count,
                        @RequestParam(defaultValue = "20") int faces,
                        @RequestParam(required = false) Long characterGameId,
-                       @RequestParam(defaultValue = "strength") String ability,
-                       @RequestParam(defaultValue = "10") int difficulty,
+                       @RequestParam(defaultValue = "Perception") String ability,
+                       @RequestParam(defaultValue = "100") int difficulty,
                        @RequestParam(required = false) String action,
                        @SessionAttribute("playerId") Long playerId,
                        Model model) {
         model.addAttribute("campaign", campaignService.getForMember(id, playerId));
         model.addAttribute("characterGames", characterGameService.findByCampaign(id, playerId));
+
+        model.addAttribute("skills", new TreeSet<>(Skills.list.keySet()));
+        model.addAttribute("resistances", Res.values());
 
         // Valeurs à réafficher dans les formulaires
         model.addAttribute("count", count);

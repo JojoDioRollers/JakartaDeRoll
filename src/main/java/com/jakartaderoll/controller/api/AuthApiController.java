@@ -33,7 +33,7 @@ public class AuthApiController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
         session.setAttribute("playerId", player.getId());
-        session.setAttribute("username", player.getUsername());
+        session.setAttribute("username", player.getName());
         return player;
     }
 

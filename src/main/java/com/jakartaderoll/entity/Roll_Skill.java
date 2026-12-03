@@ -6,6 +6,6 @@ public class Roll_Skill implements Roll {
         return (new Roll_OE().roll())+bonus;
     }
     public Roll_Skill(CharacterGame character, String skill){
-        this.bonus = character.getCharacterSheet().getBonus(skill);
+        this.bonus = character.getSheet().getBonus(skill);
     }
 }

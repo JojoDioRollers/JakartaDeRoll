@@ -6,8 +6,8 @@ public class Roll_Endu implements Roll {
     public int roll(){
         return (new Roll_Skill(character,"Body_Development").roll())+bonus;
     }
-    public Roll_Endu(CharacterGame character, Res res){
-        this.bonus = character.getCharacterSheet().getEndurance();
+    public Roll_Endu(CharacterGame character){
+        this.bonus = character.getSheet().getEndurance();
         this.character = character;
     }
 }

@@ -6,6 +6,6 @@ public class Roll_Init implements Roll {
         return (new Roll_10().roll())+(new Roll_10().roll())+bonus;
     }
     public Roll_Init(CharacterGame character){
-        this.bonus = character.getCharacterSheet().getStat(Stat.QUICKNESS);
+        this.bonus = character.getSheet().getStat(Stat.QUICKNESS);
     }
 }

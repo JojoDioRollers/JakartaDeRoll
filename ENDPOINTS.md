@@ -28,32 +28,47 @@ Comptes de démo (mot de passe `1234`) : `sorcero` (Game Master de la campagne 1
 
 | Méthode | URL | Corps JSON | Code attendu |
 |---|---|---|---|
-| GET | `/api/campaigns/1/character-games` | — | 200 |
-| POST | `/api/campaigns/1/character-games` | `{"name": "Nyx", "description": "Voleuse", "notes": "", "sheet": {"level": 1, "hp": 10, "strength": 10, "dexterity": 14, "intelligence": 12, "charisma": 11}}` | 201 |
-| GET | `/api/character-games/{id}` | — | 200 |
-| PUT | `/api/character-games/{id}` | même corps que le POST | 200 |
-| DELETE | `/api/character-games/{id}` | — | 200 |
+| GET | `/api/characters/campaign/1` | — | 200 |
+| POST | `/api/characters/campaign/1` | `{"name": "Nyx", "description": "Voleuse", "notes": "", "sheet": {"level": 1, "base_stats": [50,50,50,50,50,50,50,50,50,50], "base_res": [0,0,0,0,0], "base_hits": 20, "hits_current": 25, "endurance": 0, "recovery": 1, "size": 0, "stride": 0, "height": 70, "weight": 185, "training": {"Perception": 1, "Body_Development": 1}}}` | 201 |
+| GET | `/api/characters/{id}` | — | 200 |
+| PUT | `/api/characters/{id}` | même corps que le POST | 200 |
+| DELETE | `/api/characters/{id}` | — | 204 |
+
+`base_stats` suit l'ordre de l'enum `Stat` (10 valeurs), `base_res` celui de `Res` (5 valeurs), sinon 400.
 
 ## Sessions
 
 | Méthode | URL | Corps JSON | Code attendu |
 |---|---|---|---|
-| GET | `/api/campaigns/1/sessions` | — | 200 |
-| POST | `/api/campaigns/1/sessions` | `{"date": "2026-12-19", "description": "Dans les profondeurs"}` | 201 |
+| GET | `/api/sessions/campaign/1` | — | 200 |
+| POST | `/api/sessions/campaign/1` | `{"date": "2026-12-19", "description": "Dans les profondeurs"}` | 201 |
 | GET | `/api/sessions/{id}` | — | 200 |
 | PUT | `/api/sessions/{id}` | `{"date": "2026-12-20", "description": "Reportée"}` | 200 |
-| DELETE | `/api/sessions/{id}` | — | 200 |
+| DELETE | `/api/sessions/{id}` | — | 204 |
+| POST | `/api/sessions/{id}/players/{memberId}` | — | 200 |
+| DELETE | `/api/sessions/{id}/players/{memberId}` | — | 204 |
 
 ## Événements
 
 | Méthode | URL | Corps JSON | Code attendu |
 |---|---|---|---|
-| GET | `/api/campaigns/1/event-games` | — | 200 |
-| GET | `/api/campaigns/1/event-games?search=portes` | — | 200 |
-| POST | `/api/campaigns/1/event-games?sessionId=1` (`sessionId` facultatif) | `{"name": "Embuscade", "description": "Des goules attaquent."}` | 201 |
-| GET | `/api/event-games/{id}` | — | 200 |
-| PUT | `/api/event-games/{id}?sessionId=1` | `{"name": "Embuscade", "description": "En pleine nuit."}` | 200 |
-| DELETE | `/api/event-games/{id}` | — | 200 |
+| GET | `/api/events/campaign/1` | — | 200 |
+| GET | `/api/events/campaign/1/search?text=portes` | — | 200 |
+| POST | `/api/events/campaign/1?sessionId=1` (`sessionId` facultatif, plusieurs possibles : `?sessionId=1&sessionId=2`) | `{"name": "Embuscade", "description": "Des goules attaquent."}` | 201 |
+| GET | `/api/events/{id}` | — | 200 |
+| PUT | `/api/events/{id}?sessionId=1` | `{"name": "Embuscade", "description": "En pleine nuit."}` | 200 |
+| DELETE | `/api/events/{id}` | — | 204 |
+| POST | `/api/events/{id}/characters/{characterId}` | — | 204 |
+| DELETE | `/api/events/{id}/characters/{characterId}` | — | 204 |
+
+## Dés
+
+| Méthode | URL | Corps JSON | Code attendu |
+|---|---|---|---|
+| POST | `/api/dice/roll?count=2&faces=20` | — | 200 |
+| POST | `/api/dice/check?characterGameId=1&ability=Perception&difficulty=100` | — | 200 |
+
+`ability` : une compétence de `Skills`, une résistance de `Res`, `ENDURANCE` ou `INITIATIVE`.
 
 `{id}` = l'id renvoyé par le POST correspondant.
 
@@ -65,4 +80,4 @@ Comptes de démo (mot de passe `1234`) : `sorcero` (Game Master de la campagne 1
 | `POST /api/auth/login` avec un mauvais mot de passe | 401 |
 | `PUT /api/campaigns/1` connecté avec `lyra` (pas Game Master) | 403 |
 | `GET /api/campaigns/999` | 404 |
-| `POST /api/campaigns/1/event-games?sessionId=X` avec une session d'une autre campagne | 400 |
+| `POST /api/events/campaign/1?sessionId=X` avec une session d'une autre campagne | 400 |

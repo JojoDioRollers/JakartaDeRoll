@@ -1,5 +1,7 @@
 package com.jakartaderoll.controller.web;
 
+import java.util.TreeSet;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +14,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.jakartaderoll.entity.CharacterGame;
 import com.jakartaderoll.entity.CharacterSheet;
+import com.jakartaderoll.entity.Res;
+import com.jakartaderoll.entity.Skills;
+import com.jakartaderoll.entity.Stat;
 import com.jakartaderoll.service.CampaignService;
 import com.jakartaderoll.service.CharacterGameService;
 
@@ -27,18 +32,26 @@ public class CharacterGamePageController {
         this.campaignService = campaignService;
     }
 
+    // Libellés de la fiche, utilisés par le formulaire
+    private void addSheetLabels(Model model) {
+        model.addAttribute("stats", Stat.values());
+        model.addAttribute("resistances", Res.values());
+        model.addAttribute("skills", new TreeSet<>(Skills.list.keySet()));
+    }
+
     @GetMapping("/campaigns/{id}/character-games/new")
     public String newForm(@PathVariable Long id,
                           @SessionAttribute("playerId") Long playerId,
                           Model model) {
         CharacterGame characterGame = new CharacterGame();
-        characterGame.setSheet(new CharacterSheet(1, 10, 10, 10, 10, 10)); // valeurs par défaut
+        characterGame.setSheet(new CharacterSheet(characterGame)); // valeurs par défaut
         model.addAttribute("campaign", campaignService.getForMember(id, playerId));
         model.addAttribute("characterGame", characterGame);
+        addSheetLabels(model);
         return "character-game-form";
     }
 
-    // Séquence 3 : les champs "sheet.level", "sheet.hp"... remplissent directement la fiche
+    // Séquence 3 : les champs "sheet.level", "sheet.base_stats[0]"... remplissent directement la fiche
     @PostMapping("/campaigns/{id}/character-games")
     public String create(@PathVariable Long id,
                          @ModelAttribute("characterGame") CharacterGame data,
@@ -59,6 +72,7 @@ public class CharacterGamePageController {
         CharacterGame characterGame = characterGameService.getForGameMaster(characterGameId, playerId);
         model.addAttribute("campaign", characterGame.getCampaign());
         model.addAttribute("characterGame", characterGame);
+        addSheetLabels(model);
         return "character-game-form";
     }
 

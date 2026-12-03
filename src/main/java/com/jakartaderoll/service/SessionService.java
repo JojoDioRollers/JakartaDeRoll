@@ -48,7 +48,10 @@ public class SessionService {
     @Transactional
     public Session create(Long campaignId, Long playerId, Session data) {
         Campaign campaign = campaignService.getForGameMaster(campaignId, playerId);
-        Session session = new Session(data.getDate(), data.getDescription(), campaign);
+        Session session = new Session();
+        session.setDate(data.getDate());
+        session.setDescription(data.getDescription());
+        session.setCampaign(campaign);
         return sessionRepository.save(session);
     }
 
@@ -64,9 +67,9 @@ public class SessionService {
     public void delete(Long sessionId, Long playerId) {
         Session session = getForGameMaster(sessionId, playerId);
 
-        // Les événements de cette session restent dans l'historique, mais sans session.
-        for (EventGame eventGame : eventGameRepository.findBySessionId(sessionId)) {
-            eventGame.setSession(null);
+        // Les événements de cette session restent dans l'historique, mais sans cette session.
+        for (EventGame eventGame : eventGameRepository.findBySessionsId(sessionId)) {
+            eventGame.getSessions().remove(session);
             eventGameRepository.save(eventGame);
         }
         sessionRepository.delete(session);
@@ -80,10 +83,10 @@ public class SessionService {
         Player member = findPlayer(memberId);
         Campaign campaign = session.getCampaign();
 
-        if (!campaign.isMember(member)) {
+        if (!campaignService.isMember(campaign, member)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        if (!campaign.isGameMaster(member)) {
+        if (!campaignService.isGameMaster(campaign, member)) {
             session.addPlayer(member);
         }
         return sessionRepository.save(session);

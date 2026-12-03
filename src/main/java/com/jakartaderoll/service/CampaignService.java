@@ -2,6 +2,7 @@ package com.jakartaderoll.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -44,16 +45,26 @@ public class CampaignService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    public boolean isGameMaster(Campaign campaign, Player player) {
+        return campaign.getGamemaster().getId().equals(player.getId());
+    }
+
+    // Membre = Game Master ou joueur inscrit dans la campagne.
+    public boolean isMember(Campaign campaign, Player player) {
+        return isGameMaster(campaign, player)
+                || campaign.getPlayers().stream().anyMatch(p -> p.getId().equals(player.getId()));
+    }
+
     // R4 : il faut être membre ou Game Master de la campagne, sinon 403.
     public void checkMember(Campaign campaign, Long playerId) {
-        if (!campaign.isMember(findPlayer(playerId))) {
+        if (!isMember(campaign, findPlayer(playerId))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
     }
 
     // R3 : seul le Game Master peut modifier la campagne, sinon 403.
     public void checkGameMaster(Campaign campaign, Long playerId) {
-        if (!campaign.isGameMaster(findPlayer(playerId))) {
+        if (!isGameMaster(campaign, findPlayer(playerId))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
     }
@@ -73,7 +84,7 @@ public class CampaignService {
     // ---------- Tableau de bord ----------
 
     public List<Campaign> findGameMasterCampaigns(Long playerId) {
-        return campaignRepository.findByGameMasterId(playerId);
+        return campaignRepository.findByGamemasterId(playerId);
     }
 
     public List<Campaign> findPlayerCampaigns(Long playerId) {
@@ -93,7 +104,8 @@ public class CampaignService {
     @Transactional
     public Campaign create(Long playerId, String name, String description) {
         Player gameMaster = findPlayer(playerId);
-        Campaign campaign = new Campaign(name, description, gameMaster);
+        Campaign campaign = new Campaign(gameMaster, name);
+        campaign.setDescription(description);
         return campaignRepository.save(campaign);
     }
 
@@ -109,7 +121,7 @@ public class CampaignService {
     @Transactional
     public void delete(Long campaignId, Long playerId) {
         Campaign campaign = getForGameMaster(campaignId, playerId);
-        eventGameRepository.deleteAll(eventGameRepository.findByCampaignIdOrderByCreatedAtDesc(campaignId));
+        eventGameRepository.deleteAll(eventGameRepository.findByCampaignIdOrderByIdDesc(campaignId));
         characterGameRepository.deleteAll(characterGameRepository.findByCampaignId(campaignId));
         sessionRepository.deleteAll(sessionRepository.findByCampaignIdOrderByDateAsc(campaignId));
         campaignRepository.delete(campaign);
@@ -120,7 +132,7 @@ public class CampaignService {
     @Transactional
     public void addPlayer(Long campaignId, Long playerId, String username) {
         Campaign campaign = getForGameMaster(campaignId, playerId);
-        Player player = playerRepository.findByUsername(username)
+        Player player = playerRepository.findByName(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         campaign.addPlayer(player);
         campaignRepository.save(campaign);
@@ -130,8 +142,8 @@ public class CampaignService {
     public List<Player> searchPlayersToAdd(Long campaignId, Long playerId, String text) {
         Campaign campaign = getForGameMaster(campaignId, playerId);
         List<Player> results = new ArrayList<>();
-        for (Player player : playerRepository.findByUsernameContainingIgnoreCaseOrderByUsernameAsc(text.trim())) {
-            if (!campaign.isMember(player)) {
+        for (Player player : playerRepository.findByNameContainingIgnoreCaseOrderByNameAsc(text.trim())) {
+            if (!isMember(campaign, player)) {
                 results.add(player);
             }
         }
@@ -141,7 +153,10 @@ public class CampaignService {
     @Transactional
     public void removePlayer(Long campaignId, Long playerId, Long memberId) {
         Campaign campaign = getForGameMaster(campaignId, playerId);
-        campaign.removePlayer(findPlayer(memberId));
+        // getPlayers() renvoie une copie : il faut la remettre dans la campagne
+        Set<Player> players = campaign.getPlayers();
+        players.removeIf(p -> p.getId().equals(memberId));
+        campaign.setPlayers(players);
         campaignRepository.save(campaign);
     }
 

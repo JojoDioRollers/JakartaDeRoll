@@ -1,6 +1,8 @@
 package com.jakartaderoll.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,8 @@ import com.jakartaderoll.entity.CharacterGame;
 import com.jakartaderoll.entity.CharacterSheet;
 import com.jakartaderoll.entity.EventGame;
 import com.jakartaderoll.entity.Player;
+import com.jakartaderoll.entity.Res;
+import com.jakartaderoll.entity.Stat;
 import com.jakartaderoll.repository.CharacterGameRepository;
 import com.jakartaderoll.repository.EventGameRepository;
 import com.jakartaderoll.repository.PlayerRepository;
@@ -45,7 +49,7 @@ public class CharacterGameService {
         return characterGame;
     }
 
-    // R4, R5, R6, R7
+    // R4, R5, R7. R6 : un personnage dont le joueur est le Game Master est un PNJ.
     @Transactional
     public CharacterGame create(Long campaignId, Long playerId, CharacterGame data) {
         return create(campaignId, playerId, data, null);
@@ -67,20 +71,19 @@ public class CharacterGameService {
             owner = playerRepository.findById(ownerId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-            if (!campaign.isMember(owner)) {
+            if (!campaignService.isMember(campaign, owner)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN);
             }
         }
 
         CharacterGame characterGame = new CharacterGame();
 
-        characterGame.setSheet(new CharacterSheet());
+        characterGame.setSheet(new CharacterSheet(characterGame));
 
         copyFields(data, characterGame);
 
-        characterGame.setOwner(owner);
+        characterGame.setPlayer(owner);
         characterGame.setCampaign(campaign);
-        characterGame.setNpc(campaign.isGameMaster(owner));
 
         return characterGameRepository.save(characterGame);
     }
@@ -98,8 +101,8 @@ public class CharacterGameService {
 
         // On retire d'abord le personnage de ses événements, sinon la clé étrangère
         // bloque la suppression.
-        for (EventGame eventGame : eventGameRepository.findByCharacterGamesId(characterGameId)) {
-            eventGame.removeCharacterGame(characterGame);
+        for (EventGame eventGame : eventGameRepository.findByCharactersId(characterGameId)) {
+            eventGame.getCharacters().remove(characterGame);
             eventGameRepository.save(eventGame);
         }
         // R7 : la fiche est supprimée avec le personnage (cascade)
@@ -114,7 +117,7 @@ public class CharacterGameService {
     // R5 : seul le propriétaire peut modifier ou supprimer son personnage.
     public CharacterGame getForOwner(Long characterGameId, Long playerId) {
         CharacterGame characterGame = findCharacterGame(characterGameId);
-        if (!characterGame.getOwner().getId().equals(playerId)) {
+        if (!characterGame.getPlayer().getId().equals(playerId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         return characterGame;
@@ -128,7 +131,7 @@ public class CharacterGameService {
     }
 
     // Copie les champs modifiables envoyés par le client.
-    // On ne recopie jamais l'id, le propriétaire, la campagne ni npc : c'est le
+    // On ne recopie jamais l'id, le propriétaire ni la campagne : c'est le
     // serveur qui décide.
     private void copyFields(CharacterGame from, CharacterGame to) {
         to.setName(from.getName());
@@ -139,11 +142,37 @@ public class CharacterGameService {
         if (values != null) {
             CharacterSheet sheet = to.getSheet();
             sheet.setLevel(values.getLevel());
-            sheet.setHp(values.getHp());
-            sheet.setStrength(values.getStrength());
-            sheet.setDexterity(values.getDexterity());
-            sheet.setIntelligence(values.getIntelligence());
-            sheet.setCharisma(values.getCharisma());
+            // Listes absentes : on garde les valeurs actuelles
+            if (!values.getBase_stats().isEmpty()) {
+                checkValues(values.getBase_stats(), Stat.values().length);
+                sheet.setBaseStats(values.getBase_stats());
+            }
+            if (!values.getBase_res().isEmpty()) {
+                checkValues(values.getBase_res(), Res.values().length);
+                sheet.setBaseRes(values.getBase_res());
+            }
+            sheet.setBase_hits(values.getBase_hits());
+            sheet.setHits_current(values.getHits_current());
+            sheet.setEndurance(values.getEndurance());
+            sheet.setRecovery(values.getRecovery());
+            sheet.setSize(values.getSize());
+            sheet.setStride(values.getStride());
+            sheet.setHeight(values.getHeight());
+            sheet.setWeight(values.getWeight());
+
+            // 0 rang = compétence non entraînée : elle ne doit pas être dans training
+            Map<String, Integer> training = new HashMap<>(values.getTraining());
+            training.values().removeIf(ranks -> ranks == null || ranks <= 0);
+            sheet.setTraining(training);
+
+            sheet.computeDerivedAttributes();
+        }
+    }
+
+    // Une valeur par Stat (ou par Res), sinon 400.
+    private void checkValues(List<Integer> values, int size) {
+        if (values.size() != size || values.contains(null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
     }
 }

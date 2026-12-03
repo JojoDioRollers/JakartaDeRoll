@@ -52,13 +52,12 @@ public class SessionPageController {
         model.addAttribute("gameSession", gameSession);
 
         model.addAttribute("isGameMaster",
-                gameSession.getCampaign().getGameMaster().getId().equals(playerId));
+                gameSession.getCampaign().getGamemaster().getId().equals(playerId));
 
         model.addAttribute("eventGames",
                 eventGameService.getHistory(id, playerId)
                         .stream()
-                        .filter(event -> event.getSession() != null
-                                && event.getSession().getId().equals(sessionId))
+                        .filter(event -> event.getSessions().contains(gameSession))
                         .toList());
 
         return "session";
@@ -121,7 +120,7 @@ public class SessionPageController {
         return "redirect:/campaigns/" + id;
     }
 
-    // ---------- Noter un joueur présent / absent (relation N-N session_players, R8) ----------
+    // ---------- Noter un joueur présent / absent (relation N-N session_player, R8) ----------
 
     @PostMapping("/campaigns/{id}/sessions/{sessionId}/players/{memberId}")
     public String addPlayer(@PathVariable Long id,

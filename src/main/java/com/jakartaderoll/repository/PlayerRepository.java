@@ -9,12 +9,12 @@ import com.jakartaderoll.entity.Player;
 
 public interface PlayerRepository extends JpaRepository<Player, Long> {
 
-    Optional<Player> findByUsername(String username);
+    Optional<Player> findByName(String name);
 
-    boolean existsByUsername(String username);
+    boolean existsByName(String name);
 
     boolean existsByEmail(String email);
 
     // Recherche : pseudos qui contiennent le texte, sans tenir compte des majuscules
-    List<Player> findByUsernameContainingIgnoreCaseOrderByUsernameAsc(String text);
+    List<Player> findByNameContainingIgnoreCaseOrderByNameAsc(String text);
 }

@@ -1,8 +1,12 @@
 package com.jakartaderoll.entity;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,10 +18,15 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.CascadeType;
-import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data 
+@Getter
+@Setter
+@NoArgsConstructor
 @Entity 
 /**
  * Class for a Campaign
@@ -26,7 +35,7 @@ public class Campaign {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id; //< Campaign ID
+    private Long id; //< Campaign ID
 
     @Column 
     private String name; //< Campaign name
@@ -35,7 +44,7 @@ public class Campaign {
     @JoinColumn(name="player_id") 
     private Player gamemaster; //< Campaign gamemaster
 
-    @Column 
+    @Column(columnDefinition = "TEXT")
     private String description; //< Campaign description
 
     @ManyToMany 
@@ -44,13 +53,16 @@ public class Campaign {
         joinColumns = @JoinColumn(name="campaign_id"),
         inverseJoinColumns = @JoinColumn(name="player_id")
     )
-    private Set<Player> players; //< All the players in the campaign
+    @OrderBy("id")
+    private Set<Player> players = new LinkedHashSet<>(); //< All the players in the campaign
 
+    @JsonIgnore
     @OneToMany(mappedBy = "campaign", cascade = CascadeType.ALL)
-    private List<Session> sessions;
+    private List<Session> sessions = new ArrayList<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "campaign")
-    private Set<CharacterGame> characters;
+    private Set<CharacterGame> characters = new HashSet<>();
 
     /**
      * Constructor for the campaign
@@ -103,7 +115,7 @@ public class Campaign {
      * @return set of players
      */
     public Set<Player> getPlayers() {
-        Set<Player> playersToReturn = new HashSet<>();
+        Set<Player> playersToReturn = new LinkedHashSet<>();
 
         for (Player player : players) {
             if (!player.equals(gamemaster)) {
