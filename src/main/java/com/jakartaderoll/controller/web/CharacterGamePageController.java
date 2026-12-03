@@ -23,9 +23,6 @@ import com.jakartaderoll.entity.Stat;
 import com.jakartaderoll.service.CampaignService;
 import com.jakartaderoll.service.CharacterGameService;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 // Création, modification et suppression des personnages (formulaire character-game-form.html).
 @Controller
 public class CharacterGamePageController {

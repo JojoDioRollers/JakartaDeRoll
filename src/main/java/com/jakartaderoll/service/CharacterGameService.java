@@ -181,15 +181,15 @@ public class CharacterGameService {
         if (sheet == null) {
             return;
         }
-        checkRange(sheet.getLevel(), 0, 100, "level");
+        checkRange(sheet.getLevel(), 0, 1000000, "level");
         checkRange(sheet.getBase_hits(), 1, 1000, "base_hits");
         checkRange(sheet.getHits_current(), -10000, 10000, "hits_current");
-        checkRange(sheet.getEndurance(), 0, 1000, "endurance");
-        checkRange(sheet.getRecovery(), 0, 100, "recovery");
-        checkRange(sheet.getSize(), -4, 10, "size");
-        checkRange(sheet.getStride(), 0, 1000, "stride");
-        checkRange(sheet.getHeight(), 0, 1000, "height");
-        checkRange(sheet.getWeight(), 0, 100000, "weight");
+        checkRange(sheet.getEndurance(), -1000, 1000, "endurance");
+        checkRange(sheet.getRecovery(), 0.0, 365.0, "recovery");
+        checkRange(sheet.getSize(), -4, 1000, "size");
+        checkRange(sheet.getStride(), -50, 1000, "stride");
+        checkRange(sheet.getHeight(), 0, 1000000, "height");
+        checkRange(sheet.getWeight(), 0, 1000000, "weight");
         if (!sheet.getBase_stats().isEmpty())
             checkValues(sheet.getBase_stats(), Stat.values().length);
         if (!sheet.getBase_res().isEmpty())
@@ -197,12 +197,12 @@ public class CharacterGameService {
         for (int value : sheet.getBase_stats())
             checkRange(value, 1, 100, "Statistique");
         for (int value : sheet.getBase_res())
-            checkRange(value, -100, 100, "Résistance");
+            checkRange(value, -1000, 1000, "Résistance");
         for (Map.Entry<String, Integer> entry : sheet.getTraining().entrySet()) {
             if (!Skills.list.containsKey(entry.getKey()) || entry.getValue() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Compétence invalide.");
             }
-            checkRange(entry.getValue(), 0, 100, "Rang de compétence");
+            checkRange(entry.getValue(), 0, 1000, "Rang de compétence");
         }
     }
 

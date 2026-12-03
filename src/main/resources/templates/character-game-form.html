@@ -214,8 +214,8 @@
                             <input type="number"
                                    id="level"
                                    th:field="*{sheet.level}"
-                                   min="0"
-                                   max="100"
+                                   min="1"
+                                   max="1000000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
                                           p-2 outline-none focus:border-gold">
@@ -278,7 +278,7 @@
                             <input type="number"
                                    id="endurance"
                                    th:field="*{sheet.endurance}"
-                                   min="0"
+                                   min="-1000"
                                    max="1000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
@@ -299,7 +299,7 @@
                                    id="recovery"
                                    th:field="*{sheet.recovery}"
                                    min="0"
-                                   max="100"
+                                   max="365"
                                    step="any"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
@@ -320,7 +320,7 @@
                                    id="size"
                                    th:field="*{sheet.size}"
                                    min="-4"
-                                   max="10"
+                                   max="1000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
                                           p-2 outline-none focus:border-gold">
@@ -339,7 +339,7 @@
                             <input type="number"
                                    id="stride"
                                    th:field="*{sheet.stride}"
-                                   min="0"
+                                   min="-50"
                                    max="1000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
@@ -360,7 +360,7 @@
                                    id="height"
                                    th:field="*{sheet.height}"
                                    min="0"
-                                   max="1000"
+                                   max="1000000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
                                           p-2 outline-none focus:border-gold">
@@ -380,7 +380,7 @@
                                    id="weight"
                                    th:field="*{sheet.weight}"
                                    min="0"
-                                   max="100000"
+                                   max="1000000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
                                           p-2 outline-none focus:border-gold">
@@ -470,8 +470,8 @@
                                    th:id="|res-${res}|"
                                    th:name="|sheet.base_res[${status.index}]|"
                                    th:value="${sheet.base_res[status.index]}"
-                                   min="-100"
-                                   max="100"
+                                   min="-1000"
+                                   max="1000"
                                    required
                                    class="w-full bg-obsidian border border-gold/30
                                           p-2 text-center outline-none focus:border-gold">
@@ -545,7 +545,7 @@
                                        th:name="|sheet.training[${entry.key}]|"
                                        th:value="${entry.value}"
                                        min="0"
-                                       max="100"
+                                       max="1000"
                                        required
                                        class="w-20 bg-obsidian border border-gold/40
                                               p-2 text-center outline-none
@@ -606,7 +606,7 @@
                                            th:name="|sheet.training[${skill}]|"
                                            value="0"
                                            min="0"
-                                           max="100"
+                                           max="1000"
                                            required
                                            class="w-20 bg-obsidian border border-gold/40
                                                   p-2 text-center outline-none
